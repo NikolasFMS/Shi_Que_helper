@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#0C0F14"/>
+  <g transform="translate(256 256)">
+    <!-- Left half: Luminous Emerald crystal lightbulb (Smart) -->
+    <path d="M-12 -144 L-96 -112 L-128 -28 L-106 36 L-60 98 L-60 124 L-12 124 Z" fill="#10B981"/>
+    <path d="M-12 -144 L-96 -112 L-64 -44 L-12 -64 Z" fill="#6EE7B7"/>
+    <path d="M-12 -64 L-64 -44 L-128 -28 L-74 28 L-12 14 Z" fill="#34D399"/>
+    <rect x="-56" y="138" width="44" height="16" rx="6" fill="#6EE7B7"/>
+    <rect x="-46" y="164" width="34" height="14" rx="6" fill="#10B981"/>
+    <!-- Right half: Warm Amber jester spark & grin (Dumb) -->
+    <path d="M12 -140 C48 -156 84 -138 92 -106 C64 -108 50 -92 48 -68 C78 -98 124 -94 148 -58 C114 -52 94 -32 82 -8 L152 14 L88 52 L118 118 L48 92 L12 178 Z" fill="#F59E0B"/>
+    <circle cx="96" cy="-112" r="18" fill="#FBBF24"/>
+    <circle cx="152" cy="-54" r="16" fill="#FBBF24"/>
+    <!-- Cheeky wink & smile cutout -->
+    <path d="M32 -14 C40 -26 56 -26 64 -14" stroke="#0C0F14" stroke-width="11" stroke-linecap="round"/>
+    <path d="M12 22 C36 22 56 14 68 2 C60 36 38 52 12 52 Z" fill="#0C0F14"/>
+  </g>
+</svg>
