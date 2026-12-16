@@ -10,7 +10,12 @@ import type {
   SavedPlayerProfile,
   ScreenRating,
 } from './types/game';
-import { DECKS, drawThreeQuestions, getPoolQuestions } from './data/decks';
+import {
+  DECKS,
+  drawThreeQuestions,
+  getPoolQuestions,
+  getRespondersInOrder,
+} from './data/decks';
 import { getT } from './i18n/translations';
 import { AppStorage, runSafeMigration } from './utils/storage';
 import {
@@ -37,7 +42,6 @@ type ModalKind =
   | 'reset-history';
 
 export default function App() {
-  // Run safe one-time migration before initial state hydration
   const [initialized] = useState(() => {
     runSafeMigration();
     return true;
@@ -52,6 +56,7 @@ export default function App() {
   const [setupConfig, setSetupConfig] = useState<GameConfig>(() =>
     AppStorage.loadSettings().defaultConfig
   );
+  const [firstHostIndex, setFirstHostIndex] = useState<number>(0);
   const [activeGame, setActiveGame] = useState<ActiveGameState | null>(() =>
     AppStorage.loadActiveGame()
   );
@@ -62,7 +67,6 @@ export default function App() {
     AppStorage.loadHistory()
   );
 
-  // Always land on Home screen on cold start (so Continue / Delete / New Game are immediately accessible)
   const [screen, setScreen] = useState<AppScreen>('home');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [activeModal, setActiveModal] = useState<ModalKind>(null);
@@ -83,12 +87,19 @@ export default function App() {
     return () => window.clearTimeout(id);
   }, [toastText]);
 
-  // Keep HTML lang attribute synced
   useEffect(() => {
     document.documentElement.lang = settings.language;
   }, [settings.language]);
 
-  // Persist every change immediately (zero data loss on crash/refresh)
+  useEffect(() => {
+    const isDark = settings.theme === 'dark';
+    document.documentElement.classList.toggle('dark', isDark);
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', isDark ? '#0C0F14' : '#F4F6F9');
+    }
+  }, [settings.theme]);
+
   useEffect(() => {
     if (!initialized) return;
     AppStorage.saveSettings(settings);
@@ -104,7 +115,6 @@ export default function App() {
     AppStorage.saveActiveGame(activeGame);
   }, [activeGame, initialized]);
 
-  // Accidental reload / tab close guard while in an active match
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       AppStorage.saveActiveGame(activeGame);
@@ -121,14 +131,13 @@ export default function App() {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [screen, activeGame, savedPlayers, settings]);
 
-  // Helper to draw 3 non-repeating questions and auto-cycle only if selected decks are exhausted
   const drawCandidates = useCallback(
-    (deckIds: string[], excludeIds: string[] = []) => {
+    (deckIds: string[], cooldownIds: string[] = []) => {
       const { picks, deckExhaustedReset } = drawThreeQuestions(
         deckIds,
         settings.language,
         playedIds,
-        excludeIds
+        cooldownIds
       );
 
       if (deckExhaustedReset) {
@@ -143,14 +152,12 @@ export default function App() {
     [playedIds, settings.language, showToast, t.deckResetToast]
   );
 
-  // Sync language switch seamlessly for active candidate/selected question if possible
   const handleToggleLanguage = () => {
     const nextLang = settings.language === 'ru' ? 'en' : 'ru';
     playSound('tap', settings.soundEnabled);
     triggerHaptic('light', settings.hapticsEnabled);
     setSettings((prev) => ({ ...prev, language: nextLang }));
 
-    // Translate current active round questions by ID if found in target language
     if (activeGame) {
       const targetPool = getPoolQuestions(activeGame.config.selectedDeckIds, nextLang);
       const byId = new Map(targetPool.map((q) => [q.id, q]));
@@ -189,10 +196,11 @@ export default function App() {
   };
 
   const handleBeginMatch = () => {
-    // Save preferred config defaults
     setSettings((prev) => ({ ...prev, defaultConfig: setupConfig }));
 
     const candidates = drawCandidates(setupConfig.selectedDeckIds);
+    const startHost = savedPlayers.length > 0 ? firstHostIndex % savedPlayers.length : 0;
+
     const newGame: ActiveGameState = {
       id: `game_${Date.now()}`,
       startedAt: Date.now(),
@@ -200,7 +208,8 @@ export default function App() {
       players: savedPlayers.map((p) => ({ ...p, score: 0 })),
       config: { ...setupConfig },
       currentRound: 1,
-      hostIndex: 0,
+      hostIndex: startHost,
+      recentRejectedIds: [],
       round: {
         phase: 'host-handoff',
         candidateQuestions: candidates,
@@ -215,8 +224,6 @@ export default function App() {
     setScreen('game');
   };
 
-  // --- ROUND STATE TRANSITIONS ---
-
   const updateGame = (updater: (g: ActiveGameState) => ActiveGameState) => {
     setActiveGame((prev) => (prev ? updater(prev) : prev));
   };
@@ -226,7 +233,7 @@ export default function App() {
       const candidates =
         g.round.candidateQuestions.length >= 3
           ? g.round.candidateQuestions
-          : drawCandidates(g.config.selectedDeckIds);
+          : drawCandidates(g.config.selectedDeckIds, g.recentRejectedIds);
       return {
         ...g,
         round: {
@@ -240,10 +247,12 @@ export default function App() {
 
   const handleRerollQuestions = () => {
     updateGame((g) => {
-      const currentIds = g.round.candidateQuestions.map((q) => q.id);
-      const nextPicks = drawCandidates(g.config.selectedDeckIds, currentIds);
+      const skipped = g.round.candidateQuestions.map((q) => q.id);
+      const nextRejected = [...skipped, ...g.recentRejectedIds].slice(0, 9);
+      const nextPicks = drawCandidates(g.config.selectedDeckIds, nextRejected);
       return {
         ...g,
+        recentRejectedIds: nextRejected,
         round: {
           ...g.round,
           candidateQuestions: nextPicks,
@@ -257,7 +266,10 @@ export default function App() {
     const picked = activeGame.round.candidateQuestions.find((q) => q.id === questionId);
     if (!picked) return;
 
-    const host = activeGame.players[activeGame.hostIndex % activeGame.players.length];
+    const hostIdx =
+      ((activeGame.hostIndex % activeGame.players.length) + activeGame.players.length) %
+      activeGame.players.length;
+    const host = activeGame.players[hostIdx];
     const deckId =
       DECKS.find((d) =>
         d.questions[settings.language].some((q) => q.id === picked.id)
@@ -273,8 +285,14 @@ export default function App() {
     setPlayedIds(updated.playedIds);
     setHistory(updated.history);
 
+    // Put the 2 unchosen prompts on a short cooldown so they don't repeat immediately next round
+    const unchosenIds = activeGame.round.candidateQuestions
+      .filter((q) => q.id !== picked.id)
+      .map((q) => q.id);
+
     updateGame((g) => ({
       ...g,
+      recentRejectedIds: [...unchosenIds, ...g.recentRejectedIds].slice(0, 6),
       round: {
         ...g.round,
         selectedQuestion: picked,
@@ -317,8 +335,8 @@ export default function App() {
 
   const handleCommitPlayerVote = (rating: ScreenRating) => {
     updateGame((g) => {
-      const hostIdx = g.hostIndex % g.players.length;
-      const responders = g.players.filter((_, idx) => idx !== hostIdx);
+      // Strictly clockwise order starting left of Host!
+      const responders = getRespondersInOrder(g.players, g.hostIndex);
       const responder = responders[g.round.currentResponderIndex];
       if (!responder) return g;
 
@@ -359,7 +377,11 @@ export default function App() {
       ...g,
       round: {
         ...g.round,
-        phase: 'decider-handoff',
+        // Fast mode skips pass-phone hold and lets Host lift the screen the decider calls aloud
+        phase:
+          g.config.deciderMode === 'host-announces'
+            ? 'decider-choose'
+            : 'decider-handoff',
       },
     }));
   };
@@ -417,11 +439,14 @@ export default function App() {
 
   const handleNextRound = () => {
     if (!activeGame) return;
-    const nextCandidates = drawCandidates(activeGame.config.selectedDeckIds);
+    const nextCandidates = drawCandidates(
+      activeGame.config.selectedDeckIds,
+      activeGame.recentRejectedIds
+    );
     updateGame((g) => ({
       ...g,
       currentRound: g.currentRound + 1,
-      hostIndex: g.hostIndex + 1,
+      hostIndex: (g.hostIndex + 1) % g.players.length,
       round: {
         phase: 'host-handoff',
         candidateQuestions: nextCandidates,
@@ -436,14 +461,17 @@ export default function App() {
 
   const handlePlayAgainSamePlayers = () => {
     if (!activeGame) return;
-    const nextCandidates = drawCandidates(activeGame.config.selectedDeckIds);
+    const nextCandidates = drawCandidates(
+      activeGame.config.selectedDeckIds,
+      activeGame.recentRejectedIds
+    );
     setActiveGame({
       ...activeGame,
       id: `game_${Date.now()}`,
       startedAt: Date.now(),
       updatedAt: Date.now(),
       currentRound: 1,
-      hostIndex: 0,
+      hostIndex: (activeGame.hostIndex + 1) % activeGame.players.length,
       players: activeGame.players.map((p) => ({ ...p, score: 0 })),
       round: {
         phase: 'host-handoff',
@@ -470,20 +498,22 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative h-[100dvh] w-full overflow-hidden bg-[#080A0E] text-slate-100 flex items-center justify-center">
-        {/* Subtle Desktop Tabletop Ambient Field (invisible on small mobile full-bleed) */}
+      <div className="theme-surface relative h-[100dvh] w-full overflow-hidden bg-[#EAEDF3] dark:bg-[#080A0E] text-slate-900 dark:text-slate-100 flex items-center justify-center">
+        {/* Subtle Desktop Tabletop Ambient Field */}
         <div
           aria-hidden="true"
-          className="hidden lg:block fixed inset-0 pointer-events-none"
+          className="hidden lg:block fixed inset-0 pointer-events-none transition-opacity duration-300"
           style={{
             background:
-              'radial-gradient(ellipse 55% 45% at 22% 20%, rgba(16,185,129,0.09), transparent 70%), radial-gradient(ellipse 55% 45% at 78% 82%, rgba(245,158,11,0.08), transparent 70%)',
+              settings.theme === 'dark'
+                ? 'radial-gradient(ellipse 55% 45% at 22% 20%, rgba(16,185,129,0.09), transparent 70%), radial-gradient(ellipse 55% 45% at 78% 82%, rgba(245,158,11,0.08), transparent 70%)'
+                : 'radial-gradient(ellipse 55% 45% at 22% 20%, rgba(16,185,129,0.12), transparent 70%), radial-gradient(ellipse 55% 45% at 78% 82%, rgba(245,158,11,0.11), transparent 70%)',
           }}
         />
 
-        {/* Responsive Mobile-First App Shell (Full-bleed 100dvh on phones, crisp framed companion on wide desktops) */}
+        {/* Responsive Mobile-First App Shell */}
         <div
-          className="relative z-10 w-full h-full lg:h-[min(860px,92dvh)] lg:max-w-[500px] lg:rounded-[34px] lg:border lg:border-white/[0.09] lg:shadow-2xl lg:shadow-black/70 bg-[#0C0F14] flex flex-col overflow-hidden"
+          className="theme-surface relative z-10 w-full h-full lg:h-[min(860px,92dvh)] lg:max-w-[500px] lg:rounded-[34px] lg:border lg:border-slate-200/90 dark:lg:border-white/[0.09] lg:shadow-2xl lg:shadow-slate-900/10 dark:lg:shadow-black/70 bg-[#F4F6F9] dark:bg-[#0C0F14] flex flex-col overflow-hidden"
           style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
         >
           {/* Minimalist Top Header: Logo Exit Modal + Language + Settings */}
@@ -535,7 +565,8 @@ export default function App() {
 
               {(screen === 'setup-players' ||
                 screen === 'setup-decks' ||
-                screen === 'setup-rules') && (
+                screen === 'setup-rules' ||
+                screen === 'setup-host') && (
                 <motion.div
                   key="screen-setup"
                   initial={{ opacity: 0, x: 16 }}
@@ -549,11 +580,13 @@ export default function App() {
                     language={settings.language}
                     players={savedPlayers}
                     config={setupConfig}
+                    firstHostIndex={firstHostIndex}
                     playedIds={playedIds}
                     soundEnabled={settings.soundEnabled}
                     hapticsEnabled={settings.hapticsEnabled}
                     onChangePlayers={setSavedPlayers}
                     onChangeConfig={setSetupConfig}
+                    onChangeFirstHostIndex={setFirstHostIndex}
                     onNavigate={setScreen}
                     onStartMatch={handleBeginMatch}
                   />
@@ -572,6 +605,7 @@ export default function App() {
                   <GameFlow
                     game={activeGame}
                     language={settings.language}
+                    isDark={settings.theme === 'dark'}
                     soundEnabled={settings.soundEnabled}
                     hapticsEnabled={settings.hapticsEnabled}
                     onUnlockHostQuestions={handleUnlockHostQuestions}
@@ -604,16 +638,16 @@ export default function App() {
                   initial={{ opacity: 0, y: -12 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -12 }}
-                  className="absolute top-3 left-4 right-4 z-30 rounded-xl bg-[#1A2230] border border-emerald-400/35 px-4 py-2.5 text-center text-xs font-semibold text-emerald-200 shadow-lg"
+                  className="absolute top-3 left-4 right-4 z-30 rounded-xl bg-white dark:bg-[#1A2230] border border-emerald-500/40 dark:border-emerald-400/35 px-4 py-2.5 text-center text-xs font-semibold text-emerald-700 dark:text-emerald-200 shadow-lg"
                 >
                   {toastText}
                 </motion.div>
               )}
             </AnimatePresence>
 
-            {/* Quiet Offline Indicator when browser drops connection */}
+            {/* Quiet Offline Indicator */}
             {!isOnline && (
-              <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 pointer-events-none flex items-center gap-1.5 text-[11px] font-medium text-amber-300/90 bg-[#151A22]/95 border border-amber-400/25 px-3 py-1 rounded-lg shadow">
+              <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 pointer-events-none flex items-center gap-1.5 text-[11px] font-medium text-amber-700 dark:text-amber-300/90 bg-white/95 dark:bg-[#151A22]/95 border border-amber-500/35 dark:border-amber-400/25 px-3 py-1 rounded-lg shadow">
                 <WifiOff className="w-3 h-3" />
                 <span>{t.offlineBanner}</span>
               </div>
@@ -621,7 +655,7 @@ export default function App() {
           </main>
         </div>
 
-        {/* Settings Sheet (Rules, Wake Lock, Sound, Haptics, Question History, PWA Install, Safe Reinstall) */}
+        {/* Settings Sheet */}
         <SettingsModal
           open={settingsOpen}
           onClose={() => setSettingsOpen(false)}
@@ -635,7 +669,7 @@ export default function App() {
           pwaInstall={pwaInstall}
         />
 
-        {/* Confirmation Modals (ONLY for explicit action confirmation) */}
+        {/* Confirmation Modals */}
         <ConfirmModal
           open={activeModal === 'exit-home'}
           title={t.exitModalTitle}

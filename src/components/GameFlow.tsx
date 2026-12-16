@@ -15,19 +15,25 @@ import {
   Home,
   Lock,
   ArrowLeftRight,
+  Crown,
 } from 'lucide-react';
 import type {
   ActiveGameState,
   Language,
   ScreenRating,
 } from '../types/game';
+import { getRespondersInOrder } from '../data/decks';
 import { getT } from '../i18n/translations';
 import { HoldToRevealButton } from './HoldToRevealButton';
+import { VictoryCelebration } from './VictoryCelebration';
+import { ScreenRevealStage } from './ScreenRevealStage';
+import { ProgressTrack } from './ProgressTrack';
 import { playSound, triggerHaptic } from '../utils/feedback';
 
 interface GameFlowProps {
   game: ActiveGameState;
   language: Language;
+  isDark: boolean;
   soundEnabled: boolean;
   hapticsEnabled: boolean;
   onUnlockHostQuestions: () => void;
@@ -50,6 +56,7 @@ interface GameFlowProps {
 export const GameFlow: React.FC<GameFlowProps> = ({
   game,
   language,
+  isDark,
   soundEnabled,
   hapticsEnabled,
   onUnlockHostQuestions,
@@ -69,26 +76,33 @@ export const GameFlow: React.FC<GameFlowProps> = ({
   onExitHomeDirect,
 }) => {
   const t = getT(language);
-  const hostIdx = game.hostIndex % game.players.length;
+  const hostIdx = ((game.hostIndex % game.players.length) + game.players.length) % game.players.length;
   const host = game.players[hostIdx];
-  const responders = game.players.filter((_, idx) => idx !== hostIdx);
+
+  // Strict clockwise order starting left of the Host!
+  const responders = getRespondersInOrder(game.players, hostIdx);
   const currentResponder = responders[game.round.currentResponderIndex] ?? responders[0];
   const lastResponder = responders[responders.length - 1] ?? responders[0];
 
-  // Local transient selections (require explicit confirm to avoid mis-taps & double-voting!)
   const [pickedQId, setPickedQId] = useState<string | null>(null);
   const [draftRating, setDraftRating] = useState<ScreenRating | null>(null);
   const [draftScreen, setDraftScreen] = useState<ScreenRating | null>(null);
   const [showReminder, setShowReminder] = useState(false);
+  const [victoryBurst, setVictoryBurst] = useState(0);
 
-  // Anti-double-tap debounce guard for voting transitions
   const voteLockRef = useRef(false);
 
-  // Interactive round timer state (on read-question screen)
   const [secondsLeft, setSecondsLeft] = useState<number>(game.config.timerSeconds);
   const [timerRunning, setTimerRunning] = useState(false);
 
-  // Reset local transient selections whenever phase or responder changes
+  const sortedLeaderboard = [...game.players].sort((a, b) => b.score - a.score);
+  const hasWinner =
+    game.config.winMode === 'rounds'
+      ? game.currentRound >= game.config.roundLimit
+      : sortedLeaderboard[0].score >= game.config.targetScore;
+  const topScore = sortedLeaderboard[0]?.score ?? 0;
+  const champions = sortedLeaderboard.filter((p) => p.score === topScore);
+
   useEffect(() => {
     setPickedQId(null);
     setDraftRating(null);
@@ -102,9 +116,21 @@ export const GameFlow: React.FC<GameFlowProps> = ({
     } else {
       setTimerRunning(false);
     }
-  }, [game.round.phase, game.round.currentResponderIndex, game.currentRound, game.config.timerSeconds]);
+  }, [
+    game.round.phase,
+    game.round.currentResponderIndex,
+    game.currentRound,
+    game.config.timerSeconds,
+  ]);
 
-  // Countdown tick effect
+  useEffect(() => {
+    if (game.round.phase === 'scoreboard' && hasWinner) {
+      setVictoryBurst((n) => n + 1);
+      playSound('victory', soundEnabled);
+      triggerHaptic('reveal', hapticsEnabled);
+    }
+  }, [game.round.phase, hasWinner, soundEnabled, hapticsEnabled]);
+
   useEffect(() => {
     if (!timerRunning || game.config.timerSeconds === 0) return;
     const id = window.setInterval(() => {
@@ -134,32 +160,34 @@ export const GameFlow: React.FC<GameFlowProps> = ({
     onCommitPlayerVote(draftRating);
   };
 
-  const sortedLeaderboard = [...game.players].sort((a, b) => b.score - a.score);
-  const hasWinner =
-    game.config.winMode === 'rounds'
-      ? game.currentRound >= game.config.roundLimit
-      : sortedLeaderboard[0].score >= game.config.targetScore;
-
   const phaseKey = `${game.currentRound}-${game.round.phase}-${game.round.currentResponderIndex}`;
+  const isHostAnnounceMode = game.config.deciderMode === 'host-announces';
 
   return (
-    <div className="h-full flex flex-col px-4 pt-3 pb-4 sm:px-6 sm:py-6 max-w-xl mx-auto w-full">
+    <div className="relative h-full flex flex-col px-4 pt-3 pb-4 sm:px-6 sm:py-6 max-w-xl mx-auto w-full">
+      {/* Victory Confetti Canvas Overlay */}
+      {game.round.phase === 'scoreboard' && hasWinner && (
+        <VictoryCelebration burstTrigger={victoryBurst} isDark={isDark} />
+      )}
+
       {/* Compact Unboxed Round Context Line */}
-      <div className="shrink-0 flex items-center justify-between text-xs text-slate-400 mb-3 tabular-nums">
+      <div className="shrink-0 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-3 tabular-nums">
         <span>
-          <strong className="text-slate-100 font-semibold">
+          <strong className="text-slate-900 dark:text-slate-100 font-semibold">
             {t.roundShort} {game.currentRound}
           </strong>
           {game.config.winMode === 'rounds' && (
-            <span className="text-slate-500"> / {game.config.roundLimit}</span>
+            <span className="text-slate-400 dark:text-slate-500"> / {game.config.roundLimit}</span>
           )}
           <span className="mx-1.5" aria-hidden="true">·</span>
           <span>
-            {t.hostBadge}: <span className="text-slate-200">{host.name}</span>
+            {t.hostBadge}: <span className="text-slate-700 dark:text-slate-200">{host.name}</span>
           </span>
         </span>
         {game.config.winMode === 'score' && (
-          <span className="text-slate-500">{t.goalScoreText(game.config.targetScore)}</span>
+          <span className="text-slate-400 dark:text-slate-500">
+            {t.goalScoreText(game.config.targetScore)}
+          </span>
         )}
       </div>
 
@@ -178,24 +206,24 @@ export const GameFlow: React.FC<GameFlowProps> = ({
             <>
               <div className="flex-1 flex flex-col items-center justify-center text-center px-2">
                 <div
-                  className="w-24 h-24 rounded-[28px] flex items-center justify-center text-5xl shadow-xl mb-5"
+                  className="w-24 h-24 rounded-[28px] flex items-center justify-center text-5xl shadow-lg mb-5"
                   style={{
-                    backgroundColor: `${host.color}22`,
-                    border: `1.5px solid ${host.color}66`,
+                    backgroundColor: `${host.color}24`,
+                    border: `2px solid ${host.color}`,
                   }}
                 >
                   {host.avatar}
                 </div>
-                <div className="text-xs font-semibold text-emerald-400 tracking-wide">
+                <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 tracking-wide">
                   {t.hostBadge}
                 </div>
-                <h2 className="font-display text-3xl font-extrabold text-slate-50 mt-1 text-balance">
+                <h2 className="font-display text-3xl font-extrabold text-slate-900 dark:text-slate-50 mt-1 text-balance">
                   {host.name}
                 </h2>
-                <p className="text-sm font-medium text-slate-200 mt-4">
+                <p className="text-sm font-medium text-slate-700 dark:text-slate-200 mt-4">
                   {t.passToHostTitle}
                 </p>
-                <p className="text-xs text-slate-400 mt-1.5 max-w-xs leading-relaxed">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 max-w-xs leading-relaxed">
                   {t.passToHostHint}
                 </p>
               </div>
@@ -212,16 +240,16 @@ export const GameFlow: React.FC<GameFlowProps> = ({
             </>
           )}
 
-          {/* PHASE 2: HOST PICKS 1 OF 3 QUESTIONS */}
+          {/* PHASE 2: HOST PICKS 1 OF 3 QUESTIONS FROM THE CARD */}
           {game.round.phase === 'host-pick' && (
             <>
               <div className="flex-1 min-h-0 flex flex-col">
                 <div className="flex items-start justify-between gap-2 mb-3">
                   <div>
-                    <h2 className="font-display text-xl font-extrabold text-slate-50">
+                    <h2 className="font-display text-xl font-extrabold text-slate-900 dark:text-slate-50">
                       {t.pickQuestionTitle}
                     </h2>
-                    <p className="text-xs text-slate-400 mt-0.5">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       {t.pickQuestionHint}
                     </p>
                   </div>
@@ -233,14 +261,14 @@ export const GameFlow: React.FC<GameFlowProps> = ({
                       triggerHaptic('light', hapticsEnabled);
                       onRerollQuestions();
                     }}
-                    className="min-h-[40px] px-3 rounded-xl bg-white/[0.05] border border-white/10 text-xs font-semibold text-slate-300 flex items-center gap-1.5 hover:bg-white/10 active:scale-[0.96] transition shrink-0"
+                    className="theme-surface min-h-[40px] px-3 rounded-xl bg-white dark:bg-white/[0.05] border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 hover:bg-slate-100 dark:hover:bg-white/10 active:scale-[0.96] transition shrink-0 shadow-xs dark:shadow-none"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">{t.rerollQuestions}</span>
                   </button>
                 </div>
 
-                {/* 3 Cards neatly filling available vertical space */}
+                {/* 3 Prompts neatly stacked on one mobile screen */}
                 <div className="flex-1 min-h-0 flex flex-col justify-center gap-2.5">
                   {game.round.candidateQuestions.map((q, idx) => {
                     const selected = pickedQId === q.id;
@@ -253,22 +281,22 @@ export const GameFlow: React.FC<GameFlowProps> = ({
                           playSound('select', soundEnabled);
                           triggerHaptic('light', hapticsEnabled);
                         }}
-                        className={`w-full rounded-2xl border p-4 text-left flex items-start gap-3 transition active:scale-[0.985] ${
+                        className={`theme-surface w-full rounded-2xl border p-4 text-left flex items-start gap-3 transition active:scale-[0.985] ${
                           selected
-                            ? 'bg-emerald-500/12 border-emerald-400/75 shadow-lg shadow-emerald-950/30'
-                            : 'bg-[#151A22] border-white/[0.08] hover:border-white/20'
+                            ? 'bg-emerald-500/10 dark:bg-emerald-500/12 border-emerald-500/75 dark:border-emerald-400/75 shadow-sm dark:shadow-lg dark:shadow-emerald-950/30'
+                            : 'bg-white dark:bg-[#151A22] border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/20 shadow-xs dark:shadow-none'
                         }`}
                       >
                         <span
                           className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold tabular-nums shrink-0 mt-0.5 transition ${
                             selected
-                              ? 'bg-emerald-400 text-[#0C0F14]'
-                              : 'bg-white/[0.06] text-slate-400'
+                              ? 'bg-emerald-600 dark:bg-emerald-400 text-white dark:text-[#0C0F14]'
+                              : 'bg-slate-100 dark:bg-white/[0.06] text-slate-500 dark:text-slate-400'
                           }`}
                         >
                           {selected ? <Check className="w-4 h-4 stroke-[3]" /> : idx + 1}
                         </span>
-                        <span className="text-[14px] sm:text-[15px] font-medium text-slate-100 leading-snug">
+                        <span className="text-[14px] sm:text-[15px] font-medium text-slate-900 dark:text-slate-100 leading-snug">
                           {q.text}
                         </span>
                       </button>
@@ -287,7 +315,7 @@ export const GameFlow: React.FC<GameFlowProps> = ({
                     triggerHaptic('confirm', hapticsEnabled);
                     onSelectQuestion(pickedQId);
                   }}
-                  className="w-full min-h-[56px] rounded-2xl bg-slate-50 text-[#0C0F14] text-[15px] font-bold flex items-center justify-center gap-2 disabled:opacity-35 hover:bg-white active:scale-[0.98] transition"
+                  className="w-full min-h-[56px] rounded-2xl bg-slate-900 dark:bg-slate-50 text-white dark:text-[#0C0F14] text-[15px] font-bold flex items-center justify-center gap-2 disabled:opacity-35 hover:bg-slate-800 dark:hover:bg-white active:scale-[0.98] transition"
                 >
                   <span>{t.confirmQuestion}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -300,27 +328,26 @@ export const GameFlow: React.FC<GameFlowProps> = ({
           {game.round.phase === 'read-question' && game.round.selectedQuestion && (
             <>
               <div className="flex-1 flex flex-col items-center justify-center text-center px-1">
-                <div className="text-xs font-semibold text-emerald-400 mb-3">
+                <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 mb-3">
                   {t.readAloudBadge}
                 </div>
 
-                <div className="w-full rounded-3xl bg-[#151A22] border border-white/10 px-6 py-8 shadow-xl">
-                  <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-50 leading-snug text-balance">
+                <div className="theme-surface w-full rounded-3xl bg-white dark:bg-[#151A22] border border-slate-200 dark:border-white/10 px-6 py-8 shadow-md shadow-slate-900/[0.04] dark:shadow-xl">
+                  <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50 leading-snug text-balance">
                     «{game.round.selectedQuestion.text}»
                   </h2>
                 </div>
 
-                {/* Optional Interactive Timer */}
                 {game.config.timerSeconds > 0 && (
-                  <div className="mt-5 w-full rounded-2xl bg-[#151A22] border border-white/[0.08] p-3.5">
+                  <div className="theme-surface mt-5 w-full rounded-2xl bg-white dark:bg-[#151A22] border border-slate-200 dark:border-white/[0.08] p-3.5 shadow-xs dark:shadow-none">
                     <div className="flex items-center justify-between gap-3">
                       <div
                         className={`font-mono text-2xl font-bold tabular-nums pl-1 ${
                           secondsLeft === 0
-                            ? 'text-rose-400'
+                            ? 'text-rose-600 dark:text-rose-400'
                             : secondsLeft <= 5
-                              ? 'text-amber-400'
-                              : 'text-slate-100'
+                              ? 'text-amber-600 dark:text-amber-400'
+                              : 'text-slate-900 dark:text-slate-100'
                         }`}
                       >
                         {secondsLeft === 0
@@ -340,7 +367,7 @@ export const GameFlow: React.FC<GameFlowProps> = ({
                             playSound('tap', soundEnabled);
                             triggerHaptic('light', hapticsEnabled);
                           }}
-                          className="min-h-[44px] px-4 rounded-xl bg-slate-100 text-[#0C0F14] text-xs font-bold flex items-center gap-1.5 hover:bg-white active:scale-[0.96] transition"
+                          className="min-h-[44px] px-4 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-[#0C0F14] text-xs font-bold flex items-center gap-1.5 hover:bg-slate-800 dark:hover:bg-white active:scale-[0.96] transition"
                         >
                           {timerRunning ? (
                             <>
@@ -362,18 +389,19 @@ export const GameFlow: React.FC<GameFlowProps> = ({
                             playSound('tap', soundEnabled);
                           }}
                           aria-label={t.timerReset}
-                          className="min-h-[44px] min-w-[44px] rounded-xl bg-white/[0.06] border border-white/10 text-slate-300 flex items-center justify-center hover:bg-white/10 active:scale-[0.96] transition"
+                          className="min-h-[44px] min-w-[44px] rounded-xl bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200/70 dark:hover:bg-white/10 active:scale-[0.96] transition"
                         >
                           <RotateCcw className="w-4 h-4" />
                         </button>
                       </div>
                     </div>
 
-                    {/* Timer progress bar (compositor-only scaleX) */}
-                    <div className="mt-3 h-1.5 w-full rounded-full bg-white/[0.07] overflow-hidden">
+                    <div className="mt-3 h-1.5 w-full rounded-full bg-slate-200 dark:bg-white/[0.07] overflow-hidden">
                       <div
                         className={`h-full origin-left transition-transform duration-300 ${
-                          secondsLeft <= 5 ? 'bg-rose-400' : 'bg-emerald-400'
+                          secondsLeft <= 5
+                            ? 'bg-rose-500 dark:bg-rose-400'
+                            : 'bg-emerald-500 dark:bg-emerald-400'
                         }`}
                         style={{
                           transform: `scaleX(${
@@ -387,7 +415,7 @@ export const GameFlow: React.FC<GameFlowProps> = ({
                   </div>
                 )}
 
-                <p className="text-xs text-slate-400 mt-4 max-w-xs">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-4 max-w-xs">
                   {t.readAloudHint}
                 </p>
               </div>
@@ -399,7 +427,7 @@ export const GameFlow: React.FC<GameFlowProps> = ({
                     playSound('tap', soundEnabled);
                     onBackToPickQuestion();
                   }}
-                  className="min-h-[54px] px-4 rounded-2xl bg-[#151A22] border border-white/10 text-slate-300 text-xs font-semibold hover:bg-[#1C232E] active:scale-[0.97] transition shrink-0"
+                  className="theme-surface min-h-[54px] px-4 rounded-2xl bg-white dark:bg-[#151A22] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-[#1C232E] active:scale-[0.97] transition shrink-0 shadow-xs dark:shadow-none"
                 >
                   {t.changeQuestion}
                 </button>
@@ -410,7 +438,7 @@ export const GameFlow: React.FC<GameFlowProps> = ({
                     triggerHaptic('medium', hapticsEnabled);
                     onStartAnswering();
                   }}
-                  className="flex-1 min-h-[54px] rounded-2xl bg-slate-50 text-[#0C0F14] text-[15px] font-bold flex items-center justify-center gap-2 hover:bg-white active:scale-[0.98] transition"
+                  className="flex-1 min-h-[54px] rounded-2xl bg-slate-900 dark:bg-slate-50 text-white dark:text-[#0C0F14] text-[15px] font-bold flex items-center justify-center gap-2 hover:bg-slate-800 dark:hover:bg-white active:scale-[0.98] transition"
                 >
                   <span>{t.startAnswers}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -423,56 +451,60 @@ export const GameFlow: React.FC<GameFlowProps> = ({
           {game.round.phase === 'listen-player' && currentResponder && (
             <>
               <div className="flex-1 flex flex-col items-center justify-center text-center px-2">
-                <div className="text-xs text-slate-400 tabular-nums mb-4">
+                <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums mb-4">
                   {t.responderProgress(
                     game.round.currentResponderIndex + 1,
                     responders.length
                   )}
                 </div>
 
-                {/* Progress dots per responder */}
+                {/* Progress dots colored by responder order */}
                 <div className="flex items-center gap-1.5 mb-6">
                   {responders.map((r, i) => (
                     <div
                       key={r.id}
                       className={`h-1.5 rounded-full transition-all ${
                         i < game.round.currentResponderIndex
-                          ? 'w-5 bg-emerald-400'
+                          ? 'w-5 bg-emerald-500 dark:bg-emerald-400'
                           : i === game.round.currentResponderIndex
-                            ? 'w-8 bg-slate-100'
-                            : 'w-4 bg-white/15'
+                            ? 'w-8'
+                            : 'w-4 bg-slate-200 dark:bg-white/15'
                       }`}
+                      style={
+                        i === game.round.currentResponderIndex
+                          ? { backgroundColor: r.color }
+                          : undefined
+                      }
                     />
                   ))}
                 </div>
 
                 <div
-                  className="w-24 h-24 rounded-[28px] flex items-center justify-center text-5xl shadow-xl mb-4"
+                  className="w-24 h-24 rounded-[28px] flex items-center justify-center text-5xl shadow-lg mb-4"
                   style={{
-                    backgroundColor: `${currentResponder.color}22`,
-                    border: `1.5px solid ${currentResponder.color}66`,
+                    backgroundColor: `${currentResponder.color}26`,
+                    border: `2.5px solid ${currentResponder.color}`,
                   }}
                 >
                   {currentResponder.avatar}
                 </div>
 
-                <div className="text-xs font-semibold text-amber-400">
+                <div className="text-xs font-semibold text-amber-600 dark:text-amber-400">
                   {t.speaksAloud}
                 </div>
-                <h2 className="font-display text-3xl font-extrabold text-slate-50 mt-1">
+                <h2 className="font-display text-3xl font-extrabold text-slate-900 dark:text-slate-50 mt-1">
                   {currentResponder.name}
                 </h2>
-                <p className="text-xs text-slate-400 mt-3 max-w-xs leading-relaxed">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-3 max-w-xs leading-relaxed">
                   {t.listenInstruction}
                 </p>
 
-                {/* Optional Question Reminder Toggle */}
                 {game.round.selectedQuestion && (
                   <div className="mt-5 w-full max-w-sm">
                     <button
                       type="button"
                       onClick={() => setShowReminder((v) => !v)}
-                      className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200 py-1.5 px-3 rounded-lg"
+                      className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 py-1.5 px-3 rounded-lg"
                     >
                       {showReminder ? (
                         <EyeOff className="w-3.5 h-3.5" />
@@ -482,7 +514,7 @@ export const GameFlow: React.FC<GameFlowProps> = ({
                       <span>{showReminder ? t.hideQuestion : t.showQuestion}</span>
                     </button>
                     {showReminder && (
-                      <p className="mt-2 rounded-xl bg-[#151A22] border border-white/[0.07] p-3 text-xs text-slate-300 leading-relaxed">
+                      <p className="mt-2 rounded-xl bg-white dark:bg-[#151A22] border border-slate-200 dark:border-white/[0.07] p-3 text-xs text-slate-700 dark:text-slate-300 leading-relaxed shadow-xs dark:shadow-none">
                         «{game.round.selectedQuestion.text}»
                       </p>
                     )}
@@ -498,7 +530,7 @@ export const GameFlow: React.FC<GameFlowProps> = ({
                     triggerHaptic('light', hapticsEnabled);
                     onEnterRateCurrentPlayer();
                   }}
-                  className="w-full min-h-[58px] rounded-2xl bg-slate-50 text-[#0C0F14] text-[15px] font-bold flex items-center justify-center gap-2 hover:bg-white active:scale-[0.98] transition"
+                  className="w-full min-h-[58px] rounded-2xl bg-slate-900 dark:bg-slate-50 text-white dark:text-[#0C0F14] text-[15px] font-bold flex items-center justify-center gap-2 hover:bg-slate-800 dark:hover:bg-white active:scale-[0.98] transition"
                 >
                   <Lock className="w-4 h-4" />
                   <span>{t.rateThisAnswer}</span>
@@ -512,7 +544,7 @@ export const GameFlow: React.FC<GameFlowProps> = ({
             <>
               <div className="flex-1 flex flex-col justify-center">
                 <div className="text-center mb-5">
-                  <div className="text-xs text-slate-400 tabular-nums">
+                  <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                     {t.secretSorting} ·{' '}
                     {t.responderProgress(
                       game.round.currentResponderIndex + 1,
@@ -523,22 +555,21 @@ export const GameFlow: React.FC<GameFlowProps> = ({
                     <span
                       className="w-10 h-10 rounded-xl flex items-center justify-center text-xl"
                       style={{
-                        backgroundColor: `${currentResponder.color}22`,
-                        border: `1px solid ${currentResponder.color}55`,
+                        backgroundColor: `${currentResponder.color}24`,
+                        border: `2px solid ${currentResponder.color}`,
                       }}
                     >
                       {currentResponder.avatar}
                     </span>
-                    <h2 className="font-display text-2xl font-extrabold text-slate-50">
+                    <h2 className="font-display text-2xl font-extrabold text-slate-900 dark:text-slate-50">
                       {currentResponder.name}
                     </h2>
                   </div>
-                  <p className="text-xs text-slate-400 mt-2">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">
                     {t.chooseCategoryHint}
                   </p>
                 </div>
 
-                {/* Two Distinct Choice Cards (select only — never auto-advances!) */}
                 <div className="grid grid-cols-2 gap-3">
                   <button
                     type="button"
@@ -547,25 +578,25 @@ export const GameFlow: React.FC<GameFlowProps> = ({
                       playSound('select', soundEnabled);
                       triggerHaptic('light', hapticsEnabled);
                     }}
-                    className={`rounded-3xl border-2 p-5 flex flex-col items-center text-center gap-2.5 transition active:scale-[0.97] ${
+                    className={`theme-surface rounded-3xl border-2 p-5 flex flex-col items-center text-center gap-2.5 transition active:scale-[0.97] ${
                       draftRating === 'smart'
-                        ? 'bg-emerald-500/15 border-emerald-400 shadow-lg shadow-emerald-950/40'
-                        : 'bg-[#151A22] border-white/[0.08] hover:border-emerald-400/40'
+                        ? 'bg-emerald-500/12 dark:bg-emerald-500/15 border-emerald-500 dark:border-emerald-400 shadow-md dark:shadow-lg dark:shadow-emerald-950/40'
+                        : 'bg-white dark:bg-[#151A22] border-slate-200 dark:border-white/[0.08] hover:border-emerald-400/60 shadow-xs dark:shadow-none'
                     }`}
                   >
                     <div
                       className={`w-14 h-14 rounded-2xl flex items-center justify-center transition ${
                         draftRating === 'smart'
-                          ? 'bg-emerald-400 text-[#0C0F14]'
-                          : 'bg-emerald-500/15 text-emerald-400'
+                          ? 'bg-emerald-600 dark:bg-emerald-400 text-white dark:text-[#0C0F14]'
+                          : 'bg-emerald-500/12 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
                       }`}
                     >
                       <Lightbulb className="w-7 h-7" />
                     </div>
-                    <div className="font-display text-lg font-extrabold text-emerald-300">
+                    <div className="font-display text-lg font-extrabold text-emerald-700 dark:text-emerald-300">
                       {t.smartTitle}
                     </div>
-                    <div className="text-[11px] text-slate-400 leading-snug">
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
                       {t.smartSub}
                     </div>
                   </button>
@@ -577,43 +608,42 @@ export const GameFlow: React.FC<GameFlowProps> = ({
                       playSound('select', soundEnabled);
                       triggerHaptic('light', hapticsEnabled);
                     }}
-                    className={`rounded-3xl border-2 p-5 flex flex-col items-center text-center gap-2.5 transition active:scale-[0.97] ${
+                    className={`theme-surface rounded-3xl border-2 p-5 flex flex-col items-center text-center gap-2.5 transition active:scale-[0.97] ${
                       draftRating === 'dumb'
-                        ? 'bg-amber-500/15 border-amber-400 shadow-lg shadow-amber-950/40'
-                        : 'bg-[#151A22] border-white/[0.08] hover:border-amber-400/40'
+                        ? 'bg-amber-500/12 dark:bg-amber-500/15 border-amber-500 dark:border-amber-400 shadow-md dark:shadow-lg dark:shadow-amber-950/40'
+                        : 'bg-white dark:bg-[#151A22] border-slate-200 dark:border-white/[0.08] hover:border-amber-400/60 shadow-xs dark:shadow-none'
                     }`}
                   >
                     <div
                       className={`w-14 h-14 rounded-2xl flex items-center justify-center transition ${
                         draftRating === 'dumb'
-                          ? 'bg-amber-400 text-[#0C0F14]'
-                          : 'bg-amber-500/15 text-amber-400'
+                          ? 'bg-amber-500 dark:bg-amber-400 text-white dark:text-[#0C0F14]'
+                          : 'bg-amber-500/12 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400'
                       }`}
                     >
                       <Laugh className="w-7 h-7" />
                     </div>
-                    <div className="font-display text-lg font-extrabold text-amber-300">
+                    <div className="font-display text-lg font-extrabold text-amber-700 dark:text-amber-300">
                       {t.dumbTitle}
                     </div>
-                    <div className="text-[11px] text-slate-400 leading-snug">
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
                       {t.dumbSub}
                     </div>
                   </button>
                 </div>
               </div>
 
-              {/* Separate Thumb-Zone Confirm Button (physically isolated from Smart/Dumb buttons) */}
               <div className="shrink-0 pt-3">
                 <button
                   type="button"
                   disabled={!draftRating}
                   onClick={handleConfirmVote}
-                  className={`w-full min-h-[58px] rounded-2xl text-[15px] font-bold flex items-center justify-center gap-2 transition active:scale-[0.98] disabled:opacity-35 ${
+                  className={`w-full min-h-[58px] rounded-2xl text-[15px] font-bold flex items-center justify-center gap-2 transition active:scale-[0.98] disabled:opacity-40 ${
                     draftRating === 'smart'
-                      ? 'bg-emerald-400 text-[#0C0F14] hover:bg-emerald-300'
+                      ? 'bg-emerald-600 dark:bg-emerald-400 text-white dark:text-[#0C0F14] hover:bg-emerald-500 dark:hover:bg-emerald-300'
                       : draftRating === 'dumb'
-                        ? 'bg-amber-400 text-[#0C0F14] hover:bg-amber-300'
-                        : 'bg-white/10 text-slate-400'
+                        ? 'bg-amber-500 dark:bg-amber-400 text-white dark:text-[#0C0F14] hover:bg-amber-400 dark:hover:bg-amber-300'
+                        : 'bg-slate-200 dark:bg-white/10 text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   <Check className="w-5 h-5 stroke-[2.5]" />
@@ -631,10 +661,10 @@ export const GameFlow: React.FC<GameFlowProps> = ({
           {game.round.phase === 'host-review' && (
             <>
               <div className="flex-1 min-h-0 flex flex-col">
-                <h2 className="font-display text-xl font-extrabold text-slate-50">
+                <h2 className="font-display text-xl font-extrabold text-slate-900 dark:text-slate-50">
                   {t.hostReviewTitle}
                 </h2>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   {t.hostReviewHint}
                 </p>
 
@@ -651,19 +681,19 @@ export const GameFlow: React.FC<GameFlowProps> = ({
                           triggerHaptic('light', hapticsEnabled);
                           onFlipReviewVote(p.id);
                         }}
-                        className="w-full flex items-center justify-between gap-3 rounded-2xl bg-[#151A22] border border-white/[0.08] px-3.5 py-3 hover:border-white/20 active:scale-[0.99] transition"
+                        className="theme-surface w-full flex items-center justify-between gap-3 rounded-2xl bg-white dark:bg-[#151A22] border border-slate-200 dark:border-white/[0.08] px-3.5 py-3 hover:border-slate-300 dark:hover:border-white/20 active:scale-[0.99] transition shadow-xs dark:shadow-none"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <span
                             className="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0"
                             style={{
-                              backgroundColor: `${p.color}22`,
-                              border: `1px solid ${p.color}55`,
+                              backgroundColor: `${p.color}24`,
+                              border: `1.5px solid ${p.color}`,
                             }}
                           >
                             {p.avatar}
                           </span>
-                          <span className="text-sm font-semibold text-slate-100 truncate">
+                          <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
                             {p.name}
                           </span>
                         </div>
@@ -671,7 +701,9 @@ export const GameFlow: React.FC<GameFlowProps> = ({
                         <div className="flex items-center gap-2 shrink-0">
                           <span
                             className={`text-xs font-bold flex items-center gap-1 ${
-                              isSmart ? 'text-emerald-400' : 'text-amber-400'
+                              isSmart
+                                ? 'text-emerald-700 dark:text-emerald-400'
+                                : 'text-amber-700 dark:text-amber-400'
                             }`}
                           >
                             {isSmart ? (
@@ -681,7 +713,7 @@ export const GameFlow: React.FC<GameFlowProps> = ({
                             )}
                             <span>{isSmart ? t.smartTitle : t.dumbTitle}</span>
                           </span>
-                          <ArrowLeftRight className="w-3.5 h-3.5 text-slate-500" />
+                          <ArrowLeftRight className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
                         </div>
                       </button>
                     );
@@ -697,38 +729,47 @@ export const GameFlow: React.FC<GameFlowProps> = ({
                     triggerHaptic('confirm', hapticsEnabled);
                     onFinishHostReview();
                   }}
-                  className="w-full min-h-[58px] rounded-2xl bg-slate-50 text-[#0C0F14] text-[15px] font-bold flex items-center justify-center gap-2 hover:bg-white active:scale-[0.98] transition"
+                  className="w-full min-h-[58px] rounded-2xl bg-slate-900 dark:bg-slate-50 text-white dark:text-[#0C0F14] text-[15px] font-bold flex items-center justify-center gap-2 hover:bg-slate-800 dark:hover:bg-white active:scale-[0.98] transition"
                 >
-                  <EyeOff className="w-4 h-4" />
-                  <span>{t.hideAndPass}</span>
+                  {isHostAnnounceMode ? (
+                    <>
+                      <span>{t.goToScreenCall}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  ) : (
+                    <>
+                      <EyeOff className="w-4 h-4" />
+                      <span>{t.hideAndPass}</span>
+                    </>
+                  )}
                 </button>
               </div>
             </>
           )}
 
-          {/* PHASE 5: DECIDER HANDOFF (Hold-to-Reveal Privacy Guard) */}
+          {/* PHASE 5: DECIDER HANDOFF (Only in Pass-Phone Mode) */}
           {game.round.phase === 'decider-handoff' && lastResponder && (
             <>
               <div className="flex-1 flex flex-col items-center justify-center text-center px-2">
                 <div
-                  className="w-24 h-24 rounded-[28px] flex items-center justify-center text-5xl shadow-xl mb-5"
+                  className="w-24 h-24 rounded-[28px] flex items-center justify-center text-5xl shadow-lg mb-5"
                   style={{
-                    backgroundColor: `${lastResponder.color}22`,
-                    border: `1.5px solid ${lastResponder.color}66`,
+                    backgroundColor: `${lastResponder.color}24`,
+                    border: `2px solid ${lastResponder.color}`,
                   }}
                 >
                   {lastResponder.avatar}
                 </div>
-                <div className="text-xs font-semibold text-amber-400 tracking-wide">
+                <div className="text-xs font-semibold text-amber-600 dark:text-amber-400 tracking-wide">
                   {t.deciderBadge}
                 </div>
-                <p className="text-sm text-slate-300 mt-2">
+                <p className="text-sm text-slate-600 dark:text-slate-300 mt-2">
                   {t.passToDeciderTitle}
                 </p>
-                <h2 className="font-display text-3xl font-extrabold text-slate-50 mt-0.5 text-balance">
+                <h2 className="font-display text-3xl font-extrabold text-slate-900 dark:text-slate-50 mt-0.5 text-balance">
                   {lastResponder.name}
                 </h2>
-                <p className="text-xs text-slate-400 mt-3 max-w-xs leading-relaxed">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-3 max-w-xs leading-relaxed">
                   {t.passToDeciderHint}
                 </p>
               </div>
@@ -751,14 +792,27 @@ export const GameFlow: React.FC<GameFlowProps> = ({
             <>
               <div className="flex-1 flex flex-col justify-center">
                 <div className="text-center mb-5">
-                  <div className="text-xs font-semibold text-amber-400">
-                    {lastResponder.name}
+                  <div className="inline-flex items-center gap-2 mb-1">
+                    <span
+                      className="w-7 h-7 rounded-lg flex items-center justify-center text-sm"
+                      style={{
+                        backgroundColor: `${lastResponder.color}24`,
+                        border: `1.5px solid ${lastResponder.color}`,
+                      }}
+                    >
+                      {lastResponder.avatar}
+                    </span>
+                    <span className="text-xs font-bold text-amber-600 dark:text-amber-400">
+                      {lastResponder.name}
+                    </span>
                   </div>
-                  <h2 className="font-display text-2xl font-extrabold text-slate-50 mt-1 text-balance">
+                  <h2 className="font-display text-2xl font-extrabold text-slate-900 dark:text-slate-50 mt-1 text-balance">
                     {t.deciderChooseTitle}
                   </h2>
-                  <p className="text-xs text-slate-400 mt-1.5 max-w-xs mx-auto">
-                    {t.deciderChooseHint}
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 max-w-xs mx-auto leading-relaxed">
+                    {isHostAnnounceMode
+                      ? t.deciderHostAnnounceHint(lastResponder.name)
+                      : t.deciderChooseHint}
                   </p>
                 </div>
 
@@ -770,25 +824,25 @@ export const GameFlow: React.FC<GameFlowProps> = ({
                       playSound('select', soundEnabled);
                       triggerHaptic('medium', hapticsEnabled);
                     }}
-                    className={`rounded-3xl border-2 p-5 flex flex-col items-center text-center gap-3 transition active:scale-[0.97] ${
+                    className={`theme-surface rounded-3xl border-2 p-5 flex flex-col items-center text-center gap-3 transition active:scale-[0.97] ${
                       draftScreen === 'smart'
-                        ? 'bg-emerald-500/15 border-emerald-400 shadow-lg shadow-emerald-950/40'
-                        : 'bg-[#151A22] border-white/[0.08] hover:border-emerald-400/40'
+                        ? 'bg-emerald-500/12 dark:bg-emerald-500/15 border-emerald-500 dark:border-emerald-400 shadow-md dark:shadow-lg dark:shadow-emerald-950/40'
+                        : 'bg-white dark:bg-[#151A22] border-slate-200 dark:border-white/[0.08] hover:border-emerald-400/60 shadow-xs dark:shadow-none'
                     }`}
                   >
                     <div
                       className={`w-14 h-14 rounded-2xl flex items-center justify-center transition ${
                         draftScreen === 'smart'
-                          ? 'bg-emerald-400 text-[#0C0F14]'
-                          : 'bg-emerald-500/15 text-emerald-400'
+                          ? 'bg-emerald-600 dark:bg-emerald-400 text-white dark:text-[#0C0F14]'
+                          : 'bg-emerald-500/12 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
                       }`}
                     >
                       <Lightbulb className="w-7 h-7" />
                     </div>
-                    <div className="font-display text-base font-extrabold text-emerald-300 leading-tight">
+                    <div className="font-display text-base font-extrabold text-emerald-700 dark:text-emerald-300 leading-tight">
                       {t.smartScreenTitle}
                     </div>
-                    <div className="text-[11px] text-slate-400 leading-snug">
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
                       {t.smartScreenSub}
                     </div>
                   </button>
@@ -800,25 +854,25 @@ export const GameFlow: React.FC<GameFlowProps> = ({
                       playSound('select', soundEnabled);
                       triggerHaptic('medium', hapticsEnabled);
                     }}
-                    className={`rounded-3xl border-2 p-5 flex flex-col items-center text-center gap-3 transition active:scale-[0.97] ${
+                    className={`theme-surface rounded-3xl border-2 p-5 flex flex-col items-center text-center gap-3 transition active:scale-[0.97] ${
                       draftScreen === 'dumb'
-                        ? 'bg-amber-500/15 border-amber-400 shadow-lg shadow-amber-950/40'
-                        : 'bg-[#151A22] border-white/[0.08] hover:border-amber-400/40'
+                        ? 'bg-amber-500/12 dark:bg-amber-500/15 border-amber-500 dark:border-amber-400 shadow-md dark:shadow-lg dark:shadow-amber-950/40'
+                        : 'bg-white dark:bg-[#151A22] border-slate-200 dark:border-white/[0.08] hover:border-amber-400/60 shadow-xs dark:shadow-none'
                     }`}
                   >
                     <div
                       className={`w-14 h-14 rounded-2xl flex items-center justify-center transition ${
                         draftScreen === 'dumb'
-                          ? 'bg-amber-400 text-[#0C0F14]'
-                          : 'bg-amber-500/15 text-amber-400'
+                          ? 'bg-amber-500 dark:bg-amber-400 text-white dark:text-[#0C0F14]'
+                          : 'bg-amber-500/12 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400'
                       }`}
                     >
                       <Laugh className="w-7 h-7" />
                     </div>
-                    <div className="font-display text-base font-extrabold text-amber-300 leading-tight">
+                    <div className="font-display text-base font-extrabold text-amber-700 dark:text-amber-300 leading-tight">
                       {t.dumbScreenTitle}
                     </div>
-                    <div className="text-[11px] text-slate-400 leading-snug">
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
                       {t.dumbScreenSub}
                     </div>
                   </button>
@@ -835,12 +889,12 @@ export const GameFlow: React.FC<GameFlowProps> = ({
                     triggerHaptic('reveal', hapticsEnabled);
                     onOpenScreen(draftScreen);
                   }}
-                  className={`w-full min-h-[58px] rounded-2xl text-[15px] font-extrabold flex items-center justify-center gap-2 transition active:scale-[0.98] disabled:opacity-35 ${
+                  className={`w-full min-h-[58px] rounded-2xl text-[15px] font-extrabold flex items-center justify-center gap-2 transition active:scale-[0.98] disabled:opacity-40 ${
                     draftScreen === 'smart'
-                      ? 'bg-emerald-400 text-[#0C0F14] hover:bg-emerald-300'
+                      ? 'bg-emerald-600 dark:bg-emerald-400 text-white dark:text-[#0C0F14] hover:bg-emerald-500 dark:hover:bg-emerald-300'
                       : draftScreen === 'dumb'
-                        ? 'bg-amber-400 text-[#0C0F14] hover:bg-amber-300'
-                        : 'bg-white/10 text-slate-400'
+                        ? 'bg-amber-500 dark:bg-amber-400 text-white dark:text-[#0C0F14] hover:bg-amber-400 dark:hover:bg-amber-300'
+                        : 'bg-slate-200 dark:bg-white/10 text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   <span>{t.openSelectedScreen}</span>
@@ -850,107 +904,28 @@ export const GameFlow: React.FC<GameFlowProps> = ({
             </>
           )}
 
-          {/* PHASE 7: DRAMATIC ANIMATED REVEAL */}
+          {/* PHASE 7: ANIMATED TWO-SCREEN BOOTH LIFT REVEAL */}
           {game.round.phase === 'reveal' && game.round.chosenScreen && (
             <>
-              <div className="flex-1 min-h-0 flex flex-col">
-                <motion.div
-                  initial={{ scale: 0.9, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                  className={`rounded-3xl border p-5 text-center mb-4 ${
-                    game.round.chosenScreen === 'smart'
-                      ? 'bg-emerald-500/12 border-emerald-400/40'
-                      : 'bg-amber-500/12 border-amber-400/40'
-                  }`}
-                >
-                  <div
-                    className={`w-12 h-12 mx-auto rounded-2xl flex items-center justify-center mb-2.5 ${
-                      game.round.chosenScreen === 'smart'
-                        ? 'bg-emerald-400 text-[#0C0F14]'
-                        : 'bg-amber-400 text-[#0C0F14]'
-                    }`}
-                  >
-                    {game.round.chosenScreen === 'smart' ? (
-                      <Lightbulb className="w-6 h-6" />
-                    ) : (
-                      <Laugh className="w-6 h-6" />
-                    )}
-                  </div>
-                  <h2
-                    className={`font-display text-xl font-extrabold ${
-                      game.round.chosenScreen === 'smart'
-                        ? 'text-emerald-300'
-                        : 'text-amber-300'
-                    }`}
-                  >
-                    {game.round.chosenScreen === 'smart'
-                      ? t.revealSmartHeading
-                      : t.revealDumbHeading}
-                  </h2>
-                  <p className="text-xs text-slate-400 mt-1">
-                    {t.chosenBy(lastResponder.name)}
-                  </p>
-                </motion.div>
-
-                <div className="flex-1 min-h-0 overflow-y-auto space-y-2 pr-0.5">
-                  {responders.map((p, idx) => {
-                    const ans = game.round.answers.find((a) => a.playerId === p.id);
-                    const won = ans?.rating === game.round.chosenScreen;
-                    return (
-                      <motion.div
-                        key={p.id}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.08 + idx * 0.05, duration: 0.2 }}
-                        className={`flex items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 ${
-                          won
-                            ? 'bg-emerald-500/10 border-emerald-400/40'
-                            : 'bg-[#151A22] border-white/[0.07]'
-                        }`}
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span
-                            className="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0"
-                            style={{
-                              backgroundColor: `${p.color}22`,
-                              border: `1px solid ${p.color}55`,
-                            }}
-                          >
-                            {p.avatar}
-                          </span>
-                          <div className="min-w-0">
-                            <div className="text-sm font-bold text-slate-100 truncate">
-                              {p.name}
-                            </div>
-                            <div className="text-[11px] text-slate-400">
-                              {ans?.rating === 'smart' ? t.putInSmart : t.putInDumb}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div
-                          className={`font-mono text-sm font-extrabold tabular-nums shrink-0 ${
-                            won ? 'text-emerald-400' : 'text-slate-500'
-                          }`}
-                        >
-                          {won ? t.pointPlusOne : t.pointZero}
-                        </div>
-                      </motion.div>
-                    );
-                  })}
-                </div>
-              </div>
+              <ScreenRevealStage
+                language={language}
+                chosenScreen={game.round.chosenScreen}
+                deciderName={lastResponder.name}
+                responders={responders}
+                answers={game.round.answers}
+                soundEnabled={soundEnabled}
+                hapticsEnabled={hapticsEnabled}
+              />
 
               <div className="shrink-0 pt-3">
                 <button
                   type="button"
                   onClick={() => {
-                    playSound(hasWinner ? 'victory' : 'select', soundEnabled);
+                    playSound('select', soundEnabled);
                     triggerHaptic('medium', hapticsEnabled);
                     onGoToScoreboard();
                   }}
-                  className="w-full min-h-[58px] rounded-2xl bg-slate-50 text-[#0C0F14] text-[15px] font-bold flex items-center justify-center gap-2 hover:bg-white active:scale-[0.98] transition"
+                  className="w-full min-h-[58px] rounded-2xl bg-slate-900 dark:bg-slate-50 text-white dark:text-[#0C0F14] text-[15px] font-bold flex items-center justify-center gap-2 hover:bg-slate-800 dark:hover:bg-white active:scale-[0.98] transition"
                 >
                   <span>{t.toScoreboard}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -959,73 +934,104 @@ export const GameFlow: React.FC<GameFlowProps> = ({
             </>
           )}
 
-          {/* PHASE 8: SCOREBOARD / FINAL VICTORY */}
+          {/* PHASE 8: VERTICAL TABLETOP PROGRESS TRACK & VICTORY CELEBRATION */}
           {game.round.phase === 'scoreboard' && (
             <>
               <div className="flex-1 min-h-0 flex flex-col">
-                <div className="text-center mb-4">
-                  {hasWinner && (
-                    <motion.div
-                      initial={{ scale: 0.7, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      className="w-14 h-14 mx-auto rounded-2xl bg-amber-400/15 border border-amber-400/40 text-amber-400 flex items-center justify-center mb-3"
+                {hasWinner ? (
+                  <div className="relative text-center mb-3 pt-0.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setVictoryBurst((n) => n + 1);
+                        playSound('victory', soundEnabled);
+                        triggerHaptic('reveal', hapticsEnabled);
+                      }}
+                      aria-label={t.winnerTitle}
+                      className="relative mx-auto inline-flex items-center justify-center mb-2 active:scale-95 transition-transform focus-visible:outline-none"
                     >
-                      <Trophy className="w-7 h-7" />
-                    </motion.div>
-                  )}
-                  <h2 className="font-display text-2xl font-extrabold text-slate-50 text-balance">
-                    {hasWinner ? t.winnerTitle : t.scoreboardTitle(game.currentRound)}
-                  </h2>
-                  <p className="text-xs text-slate-400 mt-1 tabular-nums">
-                    {hasWinner
-                      ? `${sortedLeaderboard[0].name} · ${t.pointsUnit(sortedLeaderboard[0].score)}`
-                      : game.config.winMode === 'score'
-                        ? t.goalScoreText(game.config.targetScore)
-                        : t.goalRoundsText(game.currentRound, game.config.roundLimit)}
-                  </p>
-                </div>
+                      <div
+                        aria-hidden="true"
+                        className="victory-rays absolute -inset-6 rounded-full opacity-35 dark:opacity-40 blur-md pointer-events-none"
+                        style={{
+                          background:
+                            'conic-gradient(from 0deg, rgba(245,158,11,0.7), transparent 22%, rgba(16,185,129,0.65) 45%, transparent 68%, rgba(245,158,11,0.7))',
+                        }}
+                      />
 
-                <div className="flex-1 min-h-0 overflow-y-auto space-y-2 pr-0.5">
-                  {sortedLeaderboard.map((p, idx) => (
-                    <div
-                      key={p.id}
-                      className={`flex items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 ${
-                        idx === 0
-                          ? 'bg-amber-400/10 border-amber-400/40'
-                          : 'bg-[#151A22] border-white/[0.07]'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span
-                          className={`w-6 text-center font-mono text-sm font-bold tabular-nums ${
-                            idx === 0 ? 'text-amber-400' : 'text-slate-500'
-                          }`}
-                        >
-                          {idx + 1}
-                        </span>
-                        <span
-                          className="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0"
+                      <motion.div
+                        initial={{ scale: 0.45, rotate: -10, opacity: 0 }}
+                        animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                        transition={{
+                          type: 'spring',
+                          stiffness: 340,
+                          damping: 18,
+                          delay: 0.05,
+                        }}
+                        className="relative flex items-center justify-center"
+                      >
+                        <div
+                          className="w-16 h-16 rounded-[22px] flex items-center justify-center text-3xl shadow-xl border-2 border-amber-400 bg-white dark:bg-[#171D26]"
                           style={{
-                            backgroundColor: `${p.color}22`,
-                            border: `1px solid ${p.color}55`,
+                            boxShadow: '0 10px 28px -6px rgba(245,158,11,0.35)',
                           }}
                         >
-                          {p.avatar}
-                        </span>
-                        <span className="text-sm font-bold text-slate-100 truncate">
-                          {p.name}
-                        </span>
+                          {champions.length === 1 ? champions[0].avatar : '🏆'}
+                        </div>
+                        <motion.div
+                          initial={{ y: 8, scale: 0, rotate: -18 }}
+                          animate={{ y: 0, scale: 1, rotate: 12 }}
+                          transition={{
+                            type: 'spring',
+                            stiffness: 420,
+                            damping: 16,
+                            delay: 0.22,
+                          }}
+                          className="absolute -top-2.5 -right-2.5 w-7 h-7 rounded-lg bg-amber-400 text-[#0C0F14] flex items-center justify-center shadow-md"
+                        >
+                          <Crown className="w-3.5 h-3.5 fill-current" />
+                        </motion.div>
+                      </motion.div>
+                    </button>
+
+                    <motion.div
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.14, duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
+                    >
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                        {champions.length > 1 ? t.winnersTitle : t.winnerTitle}
                       </div>
-                      <span
-                        className={`font-mono text-base font-extrabold tabular-nums shrink-0 ${
-                          idx === 0 ? 'text-amber-400' : 'text-slate-200'
-                        }`}
-                      >
-                        {t.pointsUnit(p.score)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                      <h2 className="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-slate-50 mt-0.5 text-balance">
+                        {champions.map((c) => c.name).join(' & ')}
+                      </h2>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums flex items-center justify-center gap-1">
+                        <Trophy className="w-3.5 h-3.5 text-amber-500" />
+                        <span>{t.pointsUnit(topScore)}</span>
+                      </p>
+                    </motion.div>
+                  </div>
+                ) : (
+                  <div className="text-center mb-3 shrink-0">
+                    <h2 className="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-slate-50 text-balance">
+                      {t.scoreboardTitle(game.currentRound)}
+                    </h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+                      {game.config.winMode === 'score'
+                        ? t.goalScoreText(game.config.targetScore)
+                        : t.goalRoundsText(game.currentRound, game.config.roundLimit)}
+                    </p>
+                  </div>
+                )}
+
+                {/* Visual Tabletop Vertical Track (zero scrolling, colored cubes climb to FINISH!) */}
+                <ProgressTrack
+                  players={game.players}
+                  winMode={game.config.winMode}
+                  targetScore={game.config.targetScore}
+                  language={language}
+                  highlightWinners={hasWinner}
+                />
               </div>
 
               <div className="shrink-0 pt-3">
@@ -1037,7 +1043,7 @@ export const GameFlow: React.FC<GameFlowProps> = ({
                         playSound('tap', soundEnabled);
                         onExitHomeDirect();
                       }}
-                      className="min-h-[54px] rounded-2xl bg-[#151A22] border border-white/10 text-slate-200 text-sm font-semibold flex items-center justify-center gap-2 hover:bg-[#1C232E] active:scale-[0.98] transition"
+                      className="theme-surface min-h-[54px] rounded-2xl bg-white dark:bg-[#151A22] border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-200 text-sm font-semibold flex items-center justify-center gap-2 hover:bg-slate-50 dark:hover:bg-[#1C232E] active:scale-[0.98] transition shadow-xs dark:shadow-none"
                     >
                       <Home className="w-4 h-4" />
                       <span>{t.backHome}</span>
@@ -1049,7 +1055,7 @@ export const GameFlow: React.FC<GameFlowProps> = ({
                         triggerHaptic('confirm', hapticsEnabled);
                         onPlayAgainSamePlayers();
                       }}
-                      className="min-h-[54px] rounded-2xl bg-emerald-400 text-[#0C0F14] text-sm font-extrabold flex items-center justify-center gap-2 hover:bg-emerald-300 active:scale-[0.98] transition"
+                      className="min-h-[54px] rounded-2xl bg-emerald-600 dark:bg-emerald-400 text-white dark:text-[#0C0F14] text-sm font-extrabold flex items-center justify-center gap-2 hover:bg-emerald-500 dark:hover:bg-emerald-300 active:scale-[0.98] transition shadow-lg shadow-emerald-600/20"
                     >
                       <Play className="w-4 h-4 fill-current" />
                       <span>{t.playAgainSamePlayers}</span>
@@ -1063,7 +1069,7 @@ export const GameFlow: React.FC<GameFlowProps> = ({
                       triggerHaptic('medium', hapticsEnabled);
                       onNextRound();
                     }}
-                    className="w-full min-h-[58px] rounded-2xl bg-slate-50 text-[#0C0F14] text-[15px] font-bold flex items-center justify-center gap-2 hover:bg-white active:scale-[0.98] transition"
+                    className="w-full min-h-[58px] rounded-2xl bg-slate-900 dark:bg-slate-50 text-white dark:text-[#0C0F14] text-[15px] font-bold flex items-center justify-center gap-2 hover:bg-slate-800 dark:hover:bg-white active:scale-[0.98] transition"
                   >
                     <span>{t.nextRound}</span>
                     <ArrowRight className="w-4 h-4" />

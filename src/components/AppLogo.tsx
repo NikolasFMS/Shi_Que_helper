@@ -17,7 +17,7 @@ export const AppLogo: React.FC<AppLogoProps> = ({ size = 'sm', className = '' })
 
   return (
     <div
-      className={`relative overflow-hidden bg-[#0C0F14] border border-white/10 shrink-0 shadow-lg shadow-black/40 ${SIZE_MAP[size]} ${className}`}
+      className={`relative overflow-hidden bg-[#0C0F14] border border-slate-900/10 dark:border-white/10 shrink-0 shadow-lg shadow-slate-900/15 dark:shadow-black/40 ${SIZE_MAP[size]} ${className}`}
     >
       {!imgFailed ? (
         <img

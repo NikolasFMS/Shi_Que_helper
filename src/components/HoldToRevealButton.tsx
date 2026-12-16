@@ -75,17 +75,17 @@ export const HoldToRevealButton: React.FC<HoldToRevealButtonProps> = ({
 
   const fillBg =
     accent === 'emerald'
-      ? 'bg-emerald-500'
+      ? 'bg-emerald-600 dark:bg-emerald-500'
       : accent === 'amber'
-        ? 'bg-amber-500'
-        : 'bg-slate-100';
+        ? 'bg-amber-500 dark:bg-amber-500'
+        : 'bg-slate-900 dark:bg-slate-100';
 
   const activeText =
     progress > 0.45
       ? accent === 'neutral'
-        ? 'text-[#0C0F14]'
-        : 'text-[#0C0F14]'
-      : 'text-slate-100';
+        ? 'text-white dark:text-[#0C0F14]'
+        : 'text-white dark:text-[#0C0F14]'
+      : 'text-slate-900 dark:text-slate-100';
 
   return (
     <button
@@ -111,8 +111,10 @@ export const HoldToRevealButton: React.FC<HoldToRevealButtonProps> = ({
         }
       }}
       style={{ touchAction: 'none' }}
-      className={`relative w-full min-h-[60px] rounded-2xl overflow-hidden border border-white/15 bg-[#161B24] select-none transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
-        isHolding ? 'scale-[0.985] border-white/30' : 'hover:border-white/25'
+      className={`theme-surface relative w-full min-h-[60px] rounded-2xl overflow-hidden border border-slate-300 dark:border-white/15 bg-white dark:bg-[#161B24] shadow-sm dark:shadow-none select-none transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+        isHolding
+          ? 'scale-[0.985] border-slate-400 dark:border-white/30'
+          : 'hover:border-slate-400 dark:hover:border-white/25'
       }`}
     >
       {/* Compositor-only progress fill */}

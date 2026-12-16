@@ -1,11 +1,16 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
     --font-display: 'Unbounded', 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  :root.dark {
+    color-scheme: dark;
   }
 
   html,
@@ -17,13 +22,22 @@
     padding: 0;
     overflow: hidden;
     overscroll-behavior: none;
-    background-color: #080a0e;
-    color: #f8fafc;
+    background-color: #eaedf3;
+    color: #0f172a;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
     -webkit-touch-callout: none;
     user-select: none;
+    transition: background-color 280ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  :root.dark,
+  :root.dark body,
+  :root.dark #root {
+    background-color: #080a0e;
+    color: #f8fafc;
   }
 
   input,
@@ -41,7 +55,40 @@
   font-family: var(--font-mono);
 }
 
-/* Subtle slim scrollbars only inside compact internal lists (e.g. >6 players or history) */
+/* Smooth theme crossfade for structural surfaces */
+.theme-surface {
+  transition: background-color 280ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes victorySpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.victory-rays {
+  animation: victorySpinSlow 16s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .victory-rays {
+    animation: none;
+  }
+  .theme-surface,
+  html,
+  body,
+  #root {
+    transition: none;
+  }
+}
+
+/* Subtle slim scrollbars only inside compact internal lists */
 ::-webkit-scrollbar {
   width: 4px;
   height: 4px;
@@ -52,6 +99,10 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(15, 23, 42, 0.16);
   border-radius: 9999px;
+}
+
+:root.dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
 }

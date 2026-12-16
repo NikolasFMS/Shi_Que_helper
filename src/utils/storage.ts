@@ -25,15 +25,30 @@ const KEYS = {
 
 export const PLAYER_AVATARS = ['😎', '🦊', '🤠', '🦄', '🦁', '🐱', '🐼', '🤖', '🐙', '🦉', '🐸', '🐯'];
 export const PLAYER_COLORS = [
-  '#10B981',
-  '#F59E0B',
-  '#38BDF8',
-  '#F43F5E',
-  '#A855F7',
-  '#14B8A6',
-  '#FB923C',
-  '#6366F1',
+  '#10B981', // Emerald
+  '#F59E0B', // Amber
+  '#38BDF8', // Sky
+  '#F43F5E', // Rose
+  '#A855F7', // Violet
+  '#14B8A6', // Teal
+  '#FB923C', // Orange
+  '#6366F1', // Indigo
 ];
+
+export function getNextUniqueColor(
+  usedColors: string[],
+  currentColor?: string
+): string {
+  const used = new Set(usedColors);
+  const startIdx = currentColor
+    ? (PLAYER_COLORS.indexOf(currentColor) + 1) % PLAYER_COLORS.length
+    : 0;
+  for (let i = 0; i < PLAYER_COLORS.length; i++) {
+    const candidate = PLAYER_COLORS[(startIdx + i) % PLAYER_COLORS.length];
+    if (!used.has(candidate)) return candidate;
+  }
+  return PLAYER_COLORS[startIdx];
+}
 
 export const DEFAULT_PLAYERS: SavedPlayerProfile[] = [
   { id: 'pl_1', name: 'Анна', avatar: '🦊', color: PLAYER_COLORS[0] },
@@ -43,15 +58,17 @@ export const DEFAULT_PLAYERS: SavedPlayerProfile[] = [
 
 export const DEFAULT_SETTINGS: AppSettings = {
   language: 'ru',
+  theme: 'dark',
   wakeLockEnabled: true,
   soundEnabled: true,
   hapticsEnabled: true,
   defaultConfig: {
-    selectedDeckIds: [DECKS[0].id],
+    selectedDeckIds: [DECKS[0].id, DECKS[1].id],
     timerSeconds: 45,
     winMode: 'score',
     targetScore: 7,
     roundLimit: 8,
+    deciderMode: 'host-announces',
   },
 };
 
@@ -107,7 +124,14 @@ export const AppStorage = {
     if (!game || !Array.isArray(game.players) || game.players.length < 2 || !game.round) {
       return null;
     }
-    return game;
+    return {
+      ...game,
+      recentRejectedIds: Array.isArray(game.recentRejectedIds) ? game.recentRejectedIds : [],
+      config: {
+        ...DEFAULT_SETTINGS.defaultConfig,
+        ...game.config,
+      },
+    };
   },
 
   saveActiveGame(game: ActiveGameState | null): void {

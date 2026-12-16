@@ -84,8 +84,9 @@ export default defineConfig({
         ],
       },
       devOptions: {
-        enabled: true,
-        type: 'module',
+        // Disabled in Vite dev server because server.hmr is false (prevents Vite 8 HMR transport error).
+        // Full offline Service Worker & Web App Manifest are generated on `vite build` / GitHub Pages.
+        enabled: false,
       },
     }),
   ],
