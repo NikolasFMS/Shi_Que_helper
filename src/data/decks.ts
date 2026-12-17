@@ -1,5 +1,6 @@
 import russianDecksRaw from './russianDecks.json';
-import type { AuthenticCard, Deck, Language, Player, Question } from '../types/game';
+import { ORIGINAL_CARDS_EN, ORIGINAL_CARDS_RU } from './originalCards';
+import type { Deck, Language, Player, Question } from '../types/game';
 
 interface RawRussianDeck {
   id: string;
@@ -11,188 +12,6 @@ interface RawRussianDeck {
 
 const rawRuDecks = russianDecksRaw as RawRussianDeck[];
 
-/**
- * 10 Authentic 3-question cards from the physical «Куча вопросов» board game
- * (30 real questions structured as 3 varied-tone prompts per card).
- */
-const ORIGINAL_CARDS_RU: AuthenticCard[] = [
-  {
-    cardId: 'orig-1',
-    questions: [
-      { id: 'orig-1-1', text: 'Назовите лучший способ игнорировать назойливого человека?' },
-      { id: 'orig-1-2', text: 'Каким звуком вы могли бы быть?' },
-      { id: 'orig-1-3', text: 'О чём вы больше всего жалеете в интимном плане?' },
-    ],
-  },
-  {
-    cardId: 'orig-2',
-    questions: [
-      { id: 'orig-2-1', text: 'Какой бабушкой вы бы были?' },
-      { id: 'orig-2-2', text: 'Что самое лучшее в проживании за границей?' },
-      { id: 'orig-2-3', text: 'Какая ваша главная сексуальная фантазия?' },
-    ],
-  },
-  {
-    cardId: 'orig-18',
-    label: '№ 18',
-    questions: [
-      { id: 'orig-18-1', text: 'Какая самая нелепая причина для расставания?' },
-      { id: 'orig-18-2', text: 'В кого бы вы переродились?' },
-      { id: 'orig-18-3', text: 'Как избежать болезни после проявления первых симптомов?' },
-    ],
-  },
-  {
-    cardId: 'orig-n1',
-    label: '№ 1',
-    questions: [
-      { id: 'orig-n1-1', text: 'Каким прилагательным вы описали бы свой первый секс?' },
-      { id: 'orig-n1-2', text: 'Какое самое тупое изобретение человечества?' },
-      { id: 'orig-n1-3', text: 'Какую часть своей жизни вы бы поставили на автопилот?' },
-    ],
-  },
-  {
-    cardId: 'orig-4',
-    questions: [
-      { id: 'orig-4-1', text: 'Какими были бы ваши последние слова? Что бы вы сказали?' },
-      { id: 'orig-4-2', text: 'Что вы специально делаете, чтобы выбесить других?' },
-      { id: 'orig-4-3', text: 'Что для вас означает «как дома»?' },
-    ],
-  },
-  {
-    cardId: 'orig-n3',
-    label: '№ 3',
-    questions: [
-      { id: 'orig-n3-1', text: 'Что бы вы хотели в себе поменять, чтобы стать сексуальнее?' },
-      { id: 'orig-n3-2', text: 'Какой своей неудачей вы больше всего гордитесь?' },
-      { id: 'orig-n3-3', text: 'Назовите такой способ умереть, чтобы попасть во все газеты?' },
-    ],
-  },
-  {
-    cardId: 'orig-64',
-    label: '№ 64',
-    questions: [
-      { id: 'orig-64-1', text: 'Какое качество делает вас особенным?' },
-      { id: 'orig-64-2', text: 'Какая еда улучшает ваше самочувствие после плохого дня?' },
-      { id: 'orig-64-3', text: 'Что вы в первую очередь делаете после секса?' },
-    ],
-  },
-  {
-    cardId: 'orig-62',
-    label: '№ 62',
-    questions: [
-      { id: 'orig-62-1', text: 'В каком телешоу вы могли бы с лёгкостью выиграть?' },
-      { id: 'orig-62-2', text: 'Какой ваш самый большой детский страх?' },
-      { id: 'orig-62-3', text: 'Если бы ваш партнёр захотел связать вас, на что бы вы согласились?' },
-    ],
-  },
-  {
-    cardId: 'orig-45',
-    label: '№ 45',
-    questions: [
-      { id: 'orig-45-1', text: 'Какое правило номер один, чтобы оставаться в форме?' },
-      { id: 'orig-45-2', text: 'Какой личной победой вы больше всего гордитесь?' },
-      { id: 'orig-45-3', text: 'Что бы вы написали в своём завещании?' },
-    ],
-  },
-  {
-    cardId: 'orig-10',
-    questions: [
-      { id: 'orig-10-1', text: 'После чего вы бы могли сказать: «Да, жизнь удалась»?' },
-      { id: 'orig-10-2', text: 'Как лучше всего разбудить человека, который вас бесит?' },
-      { id: 'orig-10-3', text: 'Татуировку с каким словом или фразой вы бы сделали на своей заднице?' },
-    ],
-  },
-];
-
-const ORIGINAL_CARDS_EN: AuthenticCard[] = [
-  {
-    cardId: 'orig-1',
-    questions: [
-      { id: 'orig-1-1', text: 'What is the best way to ignore an annoying person?' },
-      { id: 'orig-1-2', text: 'If you were a sound, which sound would you be?' },
-      { id: 'orig-1-3', text: 'What is your biggest regret in your intimate life?' },
-    ],
-  },
-  {
-    cardId: 'orig-2',
-    questions: [
-      { id: 'orig-2-1', text: 'What kind of grandparent would you be?' },
-      { id: 'orig-2-2', text: 'What is the best part about living abroad?' },
-      { id: 'orig-2-3', text: 'What is your number-one secret fantasy?' },
-    ],
-  },
-  {
-    cardId: 'orig-18',
-    label: '#18',
-    questions: [
-      { id: 'orig-18-1', text: 'What is the most ridiculous reason to break up with someone?' },
-      { id: 'orig-18-2', text: 'Who or what would you want to be reincarnated as?' },
-      { id: 'orig-18-3', text: 'How do you dodge getting sick right after the first symptoms hit?' },
-    ],
-  },
-  {
-    cardId: 'orig-n1',
-    label: '#1',
-    questions: [
-      { id: 'orig-n1-1', text: 'What single adjective best describes your very first time?' },
-      { id: 'orig-n1-2', text: 'What is the dumbest human invention in history?' },
-      { id: 'orig-n1-3', text: 'Which part of your daily life would you put on permanent autopilot?' },
-    ],
-  },
-  {
-    cardId: 'orig-4',
-    questions: [
-      { id: 'orig-4-1', text: 'What would your famous last words be?' },
-      { id: 'orig-4-2', text: 'What do you intentionally do just to push other people’s buttons?' },
-      { id: 'orig-4-3', text: 'What makes a place truly feel “like home” to you?' },
-    ],
-  },
-  {
-    cardId: 'orig-n3',
-    label: '#3',
-    questions: [
-      { id: 'orig-n3-1', text: 'What would you change about yourself to feel sexier?' },
-      { id: 'orig-n3-2', text: 'Which personal failure are you secretly proudest of?' },
-      { id: 'orig-n3-3', text: 'Name a wildly memorable way to go out that makes every front page.' },
-    ],
-  },
-  {
-    cardId: 'orig-64',
-    label: '#64',
-    questions: [
-      { id: 'orig-64-1', text: 'What quality makes you genuinely one of a kind?' },
-      { id: 'orig-64-2', text: 'What comfort food instantly rescues a terrible day?' },
-      { id: 'orig-64-3', text: 'What is the very first thing you do right after intimacy?' },
-    ],
-  },
-  {
-    cardId: 'orig-62',
-    label: '#62',
-    questions: [
-      { id: 'orig-62-1', text: 'Which TV game show could you effortlessly win?' },
-      { id: 'orig-62-2', text: 'What was your biggest childhood fear?' },
-      { id: 'orig-62-3', text: 'If your partner suggested tying you up, what would you agree to?' },
-    ],
-  },
-  {
-    cardId: 'orig-45',
-    label: '#45',
-    questions: [
-      { id: 'orig-45-1', text: 'What is your number-one rule for staying in shape?' },
-      { id: 'orig-45-2', text: 'Which personal victory are you proudest of?' },
-      { id: 'orig-45-3', text: 'What unexpected line would you put in your will?' },
-    ],
-  },
-  {
-    cardId: 'orig-10',
-    questions: [
-      { id: 'orig-10-1', text: 'What moment would make you say: “Yep, life was a success”?' },
-      { id: 'orig-10-2', text: 'What is the ultimate way to wake up someone who annoys you?' },
-      { id: 'orig-10-3', text: 'What word or phrase would you tattoo on your backside?' },
-    ],
-  },
-];
-
 const ORIGINAL_DECK: Deck = {
   id: 'deck-original',
   icon: '🃏',
@@ -203,8 +22,8 @@ const ORIGINAL_DECK: Deck = {
     en: 'Original Cards',
   },
   description: {
-    ru: '10 настоящих карт из коробки: по 3 разноплановых вопроса на каждой.',
-    en: '10 authentic cards from the box: 3 mixed-tone prompts per card.',
+    ru: `${ORIGINAL_CARDS_RU.length} карт в стиле коробки: по 3 разноплановых вопроса на каждой.`,
+    en: `${ORIGINAL_CARDS_EN.length} box-style cards: 3 mixed-tone prompts per card.`,
   },
   questions: {
     ru: ORIGINAL_CARDS_RU.flatMap((c) => c.questions),
