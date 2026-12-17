@@ -22,7 +22,7 @@ export const AppLogo: React.FC<AppLogoProps> = ({ size = 'sm', className = '' })
       {!imgFailed ? (
         <img
           src={emblemUrl}
-          alt="Умный или Тупой?"
+          alt="Куча вопросов"
           referrerPolicy="no-referrer"
           onError={() => setImgFailed(true)}
           className="w-full h-full object-cover select-none pointer-events-none"

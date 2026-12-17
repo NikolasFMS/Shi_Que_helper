@@ -2,9 +2,9 @@ import type { Language } from '../types/game';
 
 export const TRANSLATIONS = {
   ru: {
-    appName: 'Умный или Тупой?',
-    appShortName: 'Умный/Тупой',
-    tagline: 'Помощник для компании · без интернета',
+    appName: 'Куча вопросов',
+    appShortName: 'Куча вопросов',
+    tagline: 'Помощник для настольной игры · без интернета',
     // Home
     continueGame: 'Продолжить партию',
     startNewGame: 'Новая игра',
@@ -179,7 +179,7 @@ export const TRANSLATIONS = {
     overwriteModalBody: 'У вас есть незавершённая партия. Если начать новую, текущий прогресс партии будет заменён.',
     overwriteConfirm: 'Начать новую',
     reinstallModalTitle: 'Переустановить приложение?',
-    reinstallModalBody: 'Обновится кэш только «Умный или Тупой?». Другие ваши веб-приложения, текущая партия, игроки и история вопросов НЕ пострадают.',
+    reinstallModalBody: 'Обновится кэш только «Кучи вопросов». Другие ваши веб-приложения, текущая партия, игроки и история вопросов НЕ пострадают.',
     reinstallConfirm: 'Обновить и сохранить',
     resetHistoryModalTitle: 'Сбросить реестр вопросов?',
     resetHistoryModalBody: 'Все сыгранные вопросы снова станут доступны в колодах.',
@@ -188,9 +188,9 @@ export const TRANSLATIONS = {
     deckResetToast: 'Колода пройдена полностью — начат новый круг!',
   },
   en: {
-    appName: 'Smart or Dumb?',
-    appShortName: 'Smart/Dumb',
-    tagline: 'Party tabletop companion · works offline',
+    appName: 'Shitty Question',
+    appShortName: 'Shitty Question',
+    tagline: 'Tabletop party companion · works offline',
     continueGame: 'Continue Game',
     startNewGame: 'New Game',
     startGame: 'Start Game',
@@ -358,7 +358,7 @@ export const TRANSLATIONS = {
     overwriteModalBody: 'You have an active saved game. Starting a new match will replace its progress.',
     overwriteConfirm: 'Start New',
     reinstallModalTitle: 'Reinstall app cleanly?',
-    reinstallModalBody: 'Refreshes only Smart or Dumb’s cache and service worker. Other GitHub Pages apps and all your saved game data will NOT be touched.',
+    reinstallModalBody: 'Refreshes only Shitty Question’s cache and service worker. Other GitHub Pages apps and all your saved game data will NOT be touched.',
     reinstallConfirm: 'Refresh & Keep Saves',
     resetHistoryModalTitle: 'Reset question history?',
     resetHistoryModalBody: 'All previously played questions will return to the active decks.',

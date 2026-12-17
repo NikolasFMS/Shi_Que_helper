@@ -1,4 +1,4 @@
-name: Deploy Smart or Dumb PWA to GitHub Pages
+name: Deploy Kucha Voprosov PWA to GitHub Pages
 
 on:
   push:

@@ -16,10 +16,10 @@ export default defineConfig({
       manifest: {
         id: './?app=smart-or-dumb-v2',
         lang: 'ru',
-        name: 'Умный или Тупой?',
-        short_name: 'Умный/Тупой',
+        name: 'Куча вопросов',
+        short_name: 'Куча вопросов',
         description:
-          'Оффлайн пати-игра «Умный или Тупой?» с колодами вопросов, таймером и подсчётом очков.',
+          'Компаньон для настольной игры «Куча вопросов» (Shitty Question) с колодами, ширмами и полем прогресса.',
         theme_color: '#0C0F14',
         background_color: '#0C0F14',
         display: 'standalone',

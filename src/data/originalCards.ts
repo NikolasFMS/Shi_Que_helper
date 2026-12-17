@@ -4,8 +4,8 @@ import type { AuthenticCard } from '../types/game';
  * Authentic 3-question cards in the exact style of «Куча вопросов»:
  * - 10 real box cards (orig-1 .. orig-10)
  * - 20 user-added cards (orig-65 .. orig-84)
- * - 30 newly crafted cards matching the box's tri-tone DNA (orig-85 .. orig-114)
- * Total: 60 cards (180 questions) in RU & EN.
+ * - 74 newly crafted cards matching the box's tri-tone DNA (orig-85 .. orig-158)
+ * Total: 104 cards (312 questions) in RU & EN — matching the real physical box!
  */
 export const ORIGINAL_CARDS_RU: AuthenticCard[] = [
   // --- 10 оригинальных карт из коробки ---
@@ -547,6 +547,403 @@ export const ORIGINAL_CARDS_RU: AuthenticCard[] = [
       { id: 'orig-114-1', text: 'Какую фразу вы мечтаете услышать от врача, но боитесь услышать от партнёра?' },
       { id: 'orig-114-2', text: 'Что вы делаете, чтобы выглядеть умнее, чем вы есть в данный момент?' },
       { id: 'orig-114-3', text: 'Если бы вам разрешили безнаказанно разыграть весь город, что бы вы устроили?' },
+    ],
+  },
+  // --- Ещё 44 карточки до полного комплекта коробки (104 карты = 312 вопросов) ---
+  {
+    cardId: 'orig-115',
+    label: '№ 115',
+    questions: [
+      { id: 'orig-115-1', text: 'Какое прозвище из детства вы до сих пор пытаетесь скрыть?' },
+      { id: 'orig-115-2', text: 'Какой предмет на столе прямо сейчас подошёл бы для обороны от инопланетян?' },
+      { id: 'orig-115-3', text: 'Что вы категорически откажетесь пробовать в постели даже за миллион?' },
+    ],
+  },
+  {
+    cardId: 'orig-116',
+    label: '№ 116',
+    questions: [
+      { id: 'orig-116-1', text: 'Как лучше всего вежливо слиться со скучного свидания через 15 минут?' },
+      { id: 'orig-116-2', text: 'Какой мультфильм идеально описывает ваше типичное утро понедельника?' },
+      { id: 'orig-116-3', text: 'Какое слово в спальне гарантированно заставит вас расхохотаться?' },
+    ],
+  },
+  {
+    cardId: 'orig-117',
+    label: '№ 117',
+    questions: [
+      { id: 'orig-117-1', text: 'Чему вас так и не научила школа, хотя это нужно каждый день?' },
+      { id: 'orig-117-2', text: 'На какой вопрос вы бы никогда не хотели услышать честный ответ от зеркала?' },
+      { id: 'orig-117-3', text: 'С какого возраста вам стало неловко объяснять родителям, где вы ночевали?' },
+    ],
+  },
+  {
+    cardId: 'orig-118',
+    label: '№ 118',
+    questions: [
+      { id: 'orig-118-1', text: 'Какую отговорку вы придумали бы, чтобы не идти на свадьбу дальнего родственника?' },
+      { id: 'orig-118-2', text: 'Если бы ваши носки умели говорить, какую жалобу они бы подали?' },
+      { id: 'orig-118-3', text: 'Что в голосе человека способно свести вас с ума за пару секунд?' },
+    ],
+  },
+  {
+    cardId: 'orig-119',
+    label: '№ 119',
+    questions: [
+      { id: 'orig-119-1', text: 'За какую мелочь вы готовы мгновенно вступить в спор в комментариях?' },
+      { id: 'orig-119-2', text: 'Как бы называлась ваша автобиография, если бы её написал ваш злейший враг?' },
+      { id: 'orig-119-3', text: 'Какой самый дерзкий комплимент вам когда-либо делали?' },
+    ],
+  },
+  {
+    cardId: 'orig-120',
+    label: '№ 120',
+    questions: [
+      { id: 'orig-120-1', text: 'Что вы всегда обещаете себе сделать с понедельника, но никогда не делаете?' },
+      { id: 'orig-120-2', text: 'Каким супергероем вы бы точно облажались в первый же рабочий день?' },
+      { id: 'orig-120-3', text: 'В какой момент вы поняли, что умеете флиртовать, или что вообще не умеете?' },
+    ],
+  },
+  {
+    cardId: 'orig-121',
+    label: '№ 121',
+    questions: [
+      { id: 'orig-121-1', text: 'Какой подарок вежливо улыбаясь вы передарили бы при первой возможности?' },
+      { id: 'orig-121-2', text: 'За какую нелепую выходку вас могли бы выгнать из музея?' },
+      { id: 'orig-121-3', text: 'Какой сценарий из романтического кино в жизни оказался бы полным провалом?' },
+    ],
+  },
+  {
+    cardId: 'orig-122',
+    label: '№ 122',
+    questions: [
+      { id: 'orig-122-1', text: 'Какой ваш главный ритуал, когда вы остаётесь дома совершенно одни?' },
+      { id: 'orig-122-2', text: 'Какому вымышленному персонажу вы бы точно не доверили ключи от квартиры?' },
+      { id: 'orig-122-3', text: 'О какой вашей интимной привычке никто в этой комнате не догадывается?' },
+    ],
+  },
+  {
+    cardId: 'orig-123',
+    label: '№ 123',
+    questions: [
+      { id: 'orig-123-1', text: 'Назовите верный способ выглядеть занятым на работе, ничего не делая?' },
+      { id: 'orig-123-2', text: 'Какую бесполезную вещь вы бы взяли с собой в космос ради настроения?' },
+      { id: 'orig-123-3', text: 'Что для вас самый быстрый способ перейти от «мы просто друзья» к «ой»?' },
+    ],
+  },
+  {
+    cardId: 'orig-124',
+    label: '№ 124',
+    questions: [
+      { id: 'orig-124-1', text: 'Что вы готовы есть три дня подряд без малейшего раскаяния?' },
+      { id: 'orig-124-2', text: 'Если бы у вас появилась кнопка «поставить человека на паузу», кого бы вы заморозили первым?' },
+      { id: 'orig-124-3', text: 'Какая мелочь во внешности мгновенно отключает для вас любое влечение?' },
+    ],
+  },
+  {
+    cardId: 'orig-125',
+    label: '№ 125',
+    questions: [
+      { id: 'orig-125-1', text: 'Какую фразу вы чаще всего слышите в свой адрес от близких?' },
+      { id: 'orig-125-2', text: 'Какой дикий тренд будущего вас вообще не удивит?' },
+      { id: 'orig-125-3', text: 'Какая самая безумная переписка до сих пор хранится в вашем телефоне?' },
+    ],
+  },
+  {
+    cardId: 'orig-126',
+    label: '№ 126',
+    questions: [
+      { id: 'orig-126-1', text: 'Как бы вы потратили внезапные 10 тысяч рублей, если их нужно спустить сегодня?' },
+      { id: 'orig-126-2', text: 'Каким сказочным существом вы чувствуете себя после бессонной ночи?' },
+      { id: 'orig-126-3', text: 'Что бы вы ответили, если бы бывший написал вам в три часа ночи «ты спишь?»?' },
+    ],
+  },
+  {
+    cardId: 'orig-127',
+    label: '№ 127',
+    questions: [
+      { id: 'orig-127-1', text: 'Какое правило дорожного движения вы бы придумали для пешеходов?' },
+      { id: 'orig-127-2', text: 'В каком историческом веке вы бы протянули максимум два дня?' },
+      { id: 'orig-127-3', text: 'Какое прикосновение действует на вас сильнее любых красивых слов?' },
+    ],
+  },
+  {
+    cardId: 'orig-128',
+    label: '№ 128',
+    questions: [
+      { id: 'orig-128-1', text: 'Какая вещь в вашей квартире уже год ждёт, чтобы её наконец починили?' },
+      { id: 'orig-128-2', text: 'За что бы вас точно оштрафовала полиция нравов?' },
+      { id: 'orig-128-3', text: 'Что бы вы сделали, если бы случайно отправили откровенное фото не в тот чат?' },
+    ],
+  },
+  {
+    cardId: 'orig-129',
+    label: '№ 129',
+    questions: [
+      { id: 'orig-129-1', text: 'Каким советом от старших вы демонстративно пренебрегаете?' },
+      { id: 'orig-129-2', text: 'Если бы вам нужно было переехать жить в магазин, какой бы вы выбрали?' },
+      { id: 'orig-129-3', text: 'Какой самый неожиданный человек когда-либо приходил к вам в эротических снах?' },
+    ],
+  },
+  {
+    cardId: 'orig-130',
+    label: '№ 130',
+    questions: [
+      { id: 'orig-130-1', text: 'Что для вас главный признак того, что человек стал богатым?' },
+      { id: 'orig-130-2', text: 'Какое животное вы бы приручили, если бы оно гарантированно вас слушалось?' },
+      { id: 'orig-130-3', text: 'Что вы ни за что не разрешите снимать на камеру в своей спальне?' },
+    ],
+  },
+  {
+    cardId: 'orig-131',
+    label: '№ 131',
+    questions: [
+      { id: 'orig-131-1', text: 'Какой ваш самый нелепый способ экономить деньги?' },
+      { id: 'orig-131-2', text: 'Если бы ваша кошка или собака дала интервью о вас, что бы она выболтала?' },
+      { id: 'orig-131-3', text: 'В какой одежде человек кажется вам невероятно притягательным?' },
+    ],
+  },
+  {
+    cardId: 'orig-132',
+    label: '№ 132',
+    questions: [
+      { id: 'orig-132-1', text: 'На что вы способны потратить два часа, хотя планировали «глянуть на минутку»?' },
+      { id: 'orig-132-2', text: 'Какую нелепую награду вы бы точно получили на премии года?' },
+      { id: 'orig-132-3', text: 'Какой ваш главный секрет удачного первого поцелуя?' },
+    ],
+  },
+  {
+    cardId: 'orig-133',
+    label: '№ 133',
+    questions: [
+      { id: 'orig-133-1', text: 'Какой фильм или сериал вы пересматриваете, когда нужно выключить мозг?' },
+      { id: 'orig-133-2', text: 'Что бы вы прокричали с крыши, если бы знали, что вас услышит весь мир?' },
+      { id: 'orig-133-3', text: 'Что вам легче простить: плохую шутку на людях или скучный секс?' },
+    ],
+  },
+  {
+    cardId: 'orig-134',
+    label: '№ 134',
+    questions: [
+      { id: 'orig-134-1', text: 'Что люди зря стесняются делать на публике?' },
+      { id: 'orig-134-2', text: 'Каким был бы ваш девиз, если бы вы основали собственный орден?' },
+      { id: 'orig-134-3', text: 'Какой самый странный повод привёл вас в чужую постель или мог бы привести?' },
+    ],
+  },
+  {
+    cardId: 'orig-135',
+    label: '№ 135',
+    questions: [
+      { id: 'orig-135-1', text: 'Без какого приложения в телефоне вы бы впали в панику через час?' },
+      { id: 'orig-135-2', text: 'Если бы вам выдали билет в один конец на Марс, кого бы вы отправили вместо себя?' },
+      { id: 'orig-135-3', text: 'Какую границу в отношениях вы не переступите даже ради большой любви?' },
+    ],
+  },
+  {
+    cardId: 'orig-136',
+    label: '№ 136',
+    questions: [
+      { id: 'orig-136-1', text: 'Какое слово-паразит вас раздражает, но вы сами его постоянно говорите?' },
+      { id: 'orig-136-2', text: 'Как бы вы за три минуты испортили репутацию самому приличному человеку?' },
+      { id: 'orig-136-3', text: 'Что для вас идеальное продолжение вечера после бутылки вина?' },
+    ],
+  },
+  {
+    cardId: 'orig-137',
+    label: '№ 137',
+    questions: [
+      { id: 'orig-137-1', text: 'Какой предмет из вашего гардероба давно пора выбросить, но рука не поднимается?' },
+      { id: 'orig-137-2', text: 'В каком жанре кино вы бы погибли первым в первые пять минут?' },
+      { id: 'orig-137-3', text: 'Что заставляет вас краснеть, даже когда вы об этом просто вспоминаете?' },
+    ],
+  },
+  {
+    cardId: 'orig-138',
+    label: '№ 138',
+    questions: [
+      { id: 'orig-138-1', text: 'Как лучше всего проверить, можно ли доверять новому знакомому?' },
+      { id: 'orig-138-2', text: 'Какой нелепый закон вы бы отменили, а какой безумный — приняли?' },
+      { id: 'orig-138-3', text: 'Какая фраза в переписке мгновенно переводит ваш вечер в режим 18+?' },
+    ],
+  },
+  {
+    cardId: 'orig-139',
+    label: '№ 139',
+    questions: [
+      { id: 'orig-139-1', text: 'О какой своей детской мечте вы вспоминаете с улыбкой и лёгким ужасом?' },
+      { id: 'orig-139-2', text: 'Какую суперсилу точно нельзя давать именно вам?' },
+      { id: 'orig-139-3', text: 'Что вы предпочтёте: страстный роман на неделю или спокойную идиллию на годы?' },
+    ],
+  },
+  {
+    cardId: 'orig-140',
+    label: '№ 140',
+    questions: [
+      { id: 'orig-140-1', text: 'Какой самый тупой вопрос вам задавали на полном серьёзе?' },
+      { id: 'orig-140-2', text: 'Если бы вам пришлось прожить день в теле другого игрока здесь, кого бы вы выбрали?' },
+      { id: 'orig-140-3', text: 'Какой неожиданный звук или жест выводит вас из романтического настроя?' },
+    ],
+  },
+  {
+    cardId: 'orig-141',
+    label: '№ 141',
+    questions: [
+      { id: 'orig-141-1', text: 'Что вы делаете первым делом, когда заходите в гостиничный номер?' },
+      { id: 'orig-141-2', text: 'Какой памятник вы бы поставили в центре города, будь вы мэром?' },
+      { id: 'orig-141-3', text: 'На что вы готовы закрыть глаза, если человек безумно хорош в постели?' },
+    ],
+  },
+  {
+    cardId: 'orig-142',
+    label: '№ 142',
+    questions: [
+      { id: 'orig-142-1', text: 'Какая новость заставила бы вас бросить всё и улететь первым рейсом?' },
+      { id: 'orig-142-2', text: 'Какой предмет мебели лучше всего передаёт ваш уровень энергии сегодня?' },
+      { id: 'orig-142-3', text: 'Как бы вы отреагировали, узнав, что у вас есть тайный поклонник на работе?' },
+    ],
+  },
+  {
+    cardId: 'orig-143',
+    label: '№ 143',
+    questions: [
+      { id: 'orig-143-1', text: 'Чему вы готовы аплодировать стоя в обычной повседневной жизни?' },
+      { id: 'orig-143-2', text: 'Какую еду вы бы запретили есть рядом с вами в самолёте или поезде?' },
+      { id: 'orig-143-3', text: 'Какая ваша самая смелая авантюра, о которой вы ни капли не жалеете?' },
+    ],
+  },
+  {
+    cardId: 'orig-144',
+    label: '№ 144',
+    questions: [
+      { id: 'orig-144-1', text: 'Какую фразу вы мечтаете сказать начальнику перед увольнением?' },
+      { id: 'orig-144-2', text: 'Если бы вы могли на один день отменить гравитацию или интернет — что бы выбрали?' },
+      { id: 'orig-144-3', text: 'Что вы на самом деле думаете о курортных романах?' },
+    ],
+  },
+  {
+    cardId: 'orig-145',
+    label: '№ 145',
+    questions: [
+      { id: 'orig-145-1', text: 'Какой ваш главный признак того, что пора срочно уходить в отпуск?' },
+      { id: 'orig-145-2', text: 'Как бы вы объяснили полицейскому, почему в багажнике лежит живой гусь?' },
+      { id: 'orig-145-3', text: 'Какую игрушку для взрослых вы считаете гениальным изобретением, а какую — абсурдом?' },
+    ],
+  },
+  {
+    cardId: 'orig-146',
+    label: '№ 146',
+    questions: [
+      { id: 'orig-146-1', text: 'За какую привычку вас точно будут ворчливо ругать в старости?' },
+      { id: 'orig-146-2', text: 'В какой настольной игре вы готовы разрушить дружбу ради победы?' },
+      { id: 'orig-146-3', text: 'Что вы говорите себе, когда просыпаетесь после слишком бурной ночи?' },
+    ],
+  },
+  {
+    cardId: 'orig-147',
+    label: '№ 147',
+    questions: [
+      { id: 'orig-147-1', text: 'Что вы умеете готовить так, что гости просят добавку или вызывают скорую?' },
+      { id: 'orig-147-2', text: 'Какой самый глупый спор вы выиграли и до сих пор этим гордитесь?' },
+      { id: 'orig-147-3', text: 'Какой секрет о себе вы доверите только новому незнакомцу в баре?' },
+    ],
+  },
+  {
+    cardId: 'orig-148',
+    label: '№ 148',
+    questions: [
+      { id: 'orig-148-1', text: 'На что вам абсолютно не жалко тратить деньги, даже если бюджет на нуле?' },
+      { id: 'orig-148-2', text: 'Какую роль в фильме ужасов вы бы сыграли без единого дубля?' },
+      { id: 'orig-148-3', text: 'Что для вас важнее в близости: внезапный порыв или долгий красивый сценарий?' },
+    ],
+  },
+  {
+    cardId: 'orig-149',
+    label: '№ 149',
+    questions: [
+      { id: 'orig-149-1', text: 'Какой самый странный комплимент вы получали в своей жизни?' },
+      { id: 'orig-149-2', text: 'Если бы вам подарили собственный остров, какое правило действовало бы на нём первым?' },
+      { id: 'orig-149-3', text: 'О какой своей влюблённости вы до сих пор никому не признавались?' },
+    ],
+  },
+  {
+    cardId: 'orig-150',
+    label: '№ 150',
+    questions: [
+      { id: 'orig-150-1', text: 'Как быстро понять, что вы попали в компанию «своих» людей?' },
+      { id: 'orig-150-2', text: 'Какое слово вы бы добавили в словарь, чтобы описывать своё состояние по утрам?' },
+      { id: 'orig-150-3', text: 'Что вы считаете самым недооценённым способом соблазнения?' },
+    ],
+  },
+  {
+    cardId: 'orig-151',
+    label: '№ 151',
+    questions: [
+      { id: 'orig-151-1', text: 'Какое обещание себе вы нарушаете чаще всего?' },
+      { id: 'orig-151-2', text: 'Кого из сказочных злодеев вы на самом деле прекрасно понимаете?' },
+      { id: 'orig-151-3', text: 'Какой момент на свидании заставил бы вас немедленно позвать человека на второе?' },
+    ],
+  },
+  {
+    cardId: 'orig-152',
+    label: '№ 152',
+    questions: [
+      { id: 'orig-152-1', text: 'Какую мелочь из детства вы до сих пор не можете простить?' },
+      { id: 'orig-152-2', text: 'Если бы на Землю прилетели пришельцы, какую песню вы бы включили им первой?' },
+      { id: 'orig-152-3', text: 'Какое желание вы бы загадали, если бы точно знали, что никто не узнает?' },
+    ],
+  },
+  {
+    cardId: 'orig-153',
+    label: '№ 153',
+    questions: [
+      { id: 'orig-153-1', text: 'Что вы всегда гуглите, хотя давно пора бы это запомнить?' },
+      { id: 'orig-153-2', text: 'За какую нелепую причину вас могли бы не пустить в ночной клуб?' },
+      { id: 'orig-153-3', text: 'Что в вашем характере одновременно притягивает и сводит с ума партнёров?' },
+    ],
+  },
+  {
+    cardId: 'orig-154',
+    label: '№ 154',
+    questions: [
+      { id: 'orig-154-1', text: 'Какую бытовую задачу вы бы навсегда делегировали роботу?' },
+      { id: 'orig-154-2', text: 'Какой рекламный слоган подошёл бы именно к вашему характеру?' },
+      { id: 'orig-154-3', text: 'В какой ситуации вы бы точно не удержались от запретного поцелуя?' },
+    ],
+  },
+  {
+    cardId: 'orig-155',
+    label: '№ 155',
+    questions: [
+      { id: 'orig-155-1', text: 'Что в современном мире кажется вам полным бредом, но все делают вид, что это норма?' },
+      { id: 'orig-155-2', text: 'Если бы вас арестовали завтра, что бы друзья подумали в первую секунду?' },
+      { id: 'orig-155-3', text: 'Какую самую дикую историю из своей молодости вы точно скроете от внуков?' },
+    ],
+  },
+  {
+    cardId: 'orig-156',
+    label: '№ 156',
+    questions: [
+      { id: 'orig-156-1', text: 'Какое маленькое удовольствие гарантированно спасает даже худшую неделю?' },
+      { id: 'orig-156-2', text: 'Какого актёра вы бы позвали сыграть вас в фильме про вашу жизнь?' },
+      { id: 'orig-156-3', text: 'Какой самый неловкий звук раздавался у вас в самый неподходящий момент?' },
+    ],
+  },
+  {
+    cardId: 'orig-157',
+    label: '№ 157',
+    questions: [
+      { id: 'orig-157-1', text: 'Какой совет вы сами раздаёте другим, но никогда не применяете к себе?' },
+      { id: 'orig-157-2', text: 'Что вы сделаете, если завтра проснётесь на тридцать сантиметров выше или ниже?' },
+      { id: 'orig-157-3', text: 'Какая ваша главная слабость, на которой легко сыграть?' },
+    ],
+  },
+  {
+    cardId: 'orig-158',
+    label: '№ 158',
+    questions: [
+      { id: 'orig-158-1', text: 'Какой тост вы бы подняли за самую безумную ночь этого года?' },
+      { id: 'orig-158-2', text: 'Чего вы боитесь больше: остаться без связи на месяц или провести неделю без сна?' },
+      { id: 'orig-158-3', text: 'Какой вопрос вы мечтаете задать кому-то в этой комнате, но стесняетесь?' },
     ],
   },
 ];
@@ -1091,6 +1488,403 @@ export const ORIGINAL_CARDS_EN: AuthenticCard[] = [
       { id: 'orig-114-1', text: 'What phrase is great to hear from a doctor, but terrifying from a lover?' },
       { id: 'orig-114-2', text: 'What is your go-to trick for looking smarter than you feel in the moment?' },
       { id: 'orig-114-3', text: 'If you could prank your entire city without consequences, what would you stage?' },
+    ],
+  },
+  // --- 44 more box-style cards to reach full 104-card (312-question) box set ---
+  {
+    cardId: 'orig-115',
+    label: '#115',
+    questions: [
+      { id: 'orig-115-1', text: 'What childhood nickname are you still desperately trying to bury?' },
+      { id: 'orig-115-2', text: 'Which object on the table right now would you use to fight off aliens?' },
+      { id: 'orig-115-3', text: 'What would you flat-out refuse to try in bed even for a million dollars?' },
+    ],
+  },
+  {
+    cardId: 'orig-116',
+    label: '#116',
+    questions: [
+      { id: 'orig-116-1', text: 'What is the classiest way to escape a boring date after 15 minutes?' },
+      { id: 'orig-116-2', text: 'Which cartoon best captures your average Monday morning?' },
+      { id: 'orig-116-3', text: 'What word spoken in the bedroom is guaranteed to make you burst out laughing?' },
+    ],
+  },
+  {
+    cardId: 'orig-117',
+    label: '#117',
+    questions: [
+      { id: 'orig-117-1', text: 'What essential life skill did school completely forget to teach you?' },
+      { id: 'orig-117-2', text: 'What question would you never want your mirror to answer honestly?' },
+      { id: 'orig-117-3', text: 'When did it finally get awkward to tell your parents where you slept?' },
+    ],
+  },
+  {
+    cardId: 'orig-118',
+    label: '#118',
+    questions: [
+      { id: 'orig-118-1', text: 'What excuse would you invent to skip a distant relative’s wedding?' },
+      { id: 'orig-118-2', text: 'If your socks could talk, what formal complaint would they file?' },
+      { id: 'orig-118-3', text: 'What quality in someone’s voice can drive you wild in two seconds flat?' },
+    ],
+  },
+  {
+    cardId: 'orig-119',
+    label: '#119',
+    questions: [
+      { id: 'orig-119-1', text: 'What trivial topic will instantly drag you into an online comment war?' },
+      { id: 'orig-119-2', text: 'What would your autobiography be titled if your worst enemy wrote it?' },
+      { id: 'orig-119-3', text: 'What is the boldest compliment anyone has ever given you?' },
+    ],
+  },
+  {
+    cardId: 'orig-120',
+    label: '#120',
+    questions: [
+      { id: 'orig-120-1', text: 'What do you keep promising yourself you will start next Monday?' },
+      { id: 'orig-120-2', text: 'Which superhero job would you catastrophically fail on day one?' },
+      { id: 'orig-120-3', text: 'When did you realize you were great at flirting — or hilariously terrible at it?' },
+    ],
+  },
+  {
+    cardId: 'orig-121',
+    label: '#121',
+    questions: [
+      { id: 'orig-121-1', text: 'What gift would you politely smile at and immediately regift?' },
+      { id: 'orig-121-2', text: 'What ridiculous stunt could actually get you kicked out of a museum?' },
+      { id: 'orig-121-3', text: 'Which classic rom-com trope would be an absolute disaster in real life?' },
+    ],
+  },
+  {
+    cardId: 'orig-122',
+    label: '#122',
+    questions: [
+      { id: 'orig-122-1', text: 'What is your favorite weird ritual when you have the whole place to yourself?' },
+      { id: 'orig-122-2', text: 'Which fictional character would you never trust with your spare house keys?' },
+      { id: 'orig-122-3', text: 'What intimate habit of yours would shock everyone in this room?' },
+    ],
+  },
+  {
+    cardId: 'orig-123',
+    label: '#123',
+    questions: [
+      { id: 'orig-123-1', text: 'What is the smartest trick for looking super busy at work while doing nothing?' },
+      { id: 'orig-123-2', text: 'What totally useless item would you pack for outer space just for the vibes?' },
+      { id: 'orig-123-3', text: 'What is the fastest way a friendship turns from “just friends” into “oops”?' },
+    ],
+  },
+  {
+    cardId: 'orig-124',
+    label: '#124',
+    questions: [
+      { id: 'orig-124-1', text: 'What food could you eat three days straight with zero regrets?' },
+      { id: 'orig-124-2', text: 'If you had a button to pause any one person, who gets frozen first?' },
+      { id: 'orig-124-3', text: 'What tiny visual detail kills your attraction to someone instantly?' },
+    ],
+  },
+  {
+    cardId: 'orig-125',
+    label: '#125',
+    questions: [
+      { id: 'orig-125-1', text: 'What line do friends and family repeat to you way too often?' },
+      { id: 'orig-125-2', text: 'What bizarre future trend would honestly not surprise you one bit?' },
+      { id: 'orig-125-3', text: 'What is the wildest text thread still sitting somewhere in your phone?' },
+    ],
+  },
+  {
+    cardId: 'orig-126',
+    label: '#126',
+    questions: [
+      { id: 'orig-126-1', text: 'How would you blow an unexpected $150 if you had to spend it all today?' },
+      { id: 'orig-126-2', text: 'Which mythical creature do you most resemble after a sleepless night?' },
+      { id: 'orig-126-3', text: 'What would you reply if an ex texted “u up?” at 3 AM?' },
+    ],
+  },
+  {
+    cardId: 'orig-127',
+    label: '#127',
+    questions: [
+      { id: 'orig-127-1', text: 'What strict traffic law would you enforce exclusively on slow pedestrians?' },
+      { id: 'orig-127-2', text: 'In which historical era would you survive two days tops?' },
+      { id: 'orig-127-3', text: 'What kind of touch beats any smooth pickup line for you?' },
+    ],
+  },
+  {
+    cardId: 'orig-128',
+    label: '#128',
+    questions: [
+      { id: 'orig-128-1', text: 'What broken thing in your home has been waiting a full year to be fixed?' },
+      { id: 'orig-128-2', text: 'What would definitely earn you a ticket from the morality police?' },
+      { id: 'orig-128-3', text: 'What is your emergency move after sending a spicy photo to the wrong chat?' },
+    ],
+  },
+  {
+    cardId: 'orig-129',
+    label: '#129',
+    questions: [
+      { id: 'orig-129-1', text: 'What classic piece of wisdom from elders do you proudly ignore?' },
+      { id: 'orig-129-2', text: 'If you had to live permanently inside one retail store, which one wins?' },
+      { id: 'orig-129-3', text: 'Who is the most unexpected person to ever cameo in a spicy dream of yours?' },
+    ],
+  },
+  {
+    cardId: 'orig-130',
+    label: '#130',
+    questions: [
+      { id: 'orig-130-1', text: 'What is your ultimate sign that someone has officially made it rich?' },
+      { id: 'orig-130-2', text: 'Which wild animal would you adopt if it were guaranteed to obey you?' },
+      { id: 'orig-130-3', text: 'What would you absolutely never allow to be filmed in your bedroom?' },
+    ],
+  },
+  {
+    cardId: 'orig-131',
+    label: '#131',
+    questions: [
+      { id: 'orig-131-1', text: 'What is the pettiest way you try to save money?' },
+      { id: 'orig-131-2', text: 'If a pet gave a tell-all interview about you, what would they expose first?' },
+      { id: 'orig-131-3', text: 'What outfit makes someone almost unfairly attractive to you?' },
+    ],
+  },
+  {
+    cardId: 'orig-132',
+    label: '#132',
+    questions: [
+      { id: 'orig-132-1', text: 'What rabbit hole swallows two hours when you only meant to check for one minute?' },
+      { id: 'orig-132-2', text: 'What absurd trophy would you definitely win at an annual awards show?' },
+      { id: 'orig-132-3', text: 'What is your secret ingredient for an unforgettable first kiss?' },
+    ],
+  },
+  {
+    cardId: 'orig-133',
+    label: '#133',
+    questions: [
+      { id: 'orig-133-1', text: 'Which movie or show do you rewatch when you want to turn your brain off?' },
+      { id: 'orig-133-2', text: 'What would you shout from a rooftop if the entire world had to hear it?' },
+      { id: 'orig-133-3', text: 'Which is easier to forgive: a terrible public joke or boring sex?' },
+    ],
+  },
+  {
+    cardId: 'orig-134',
+    label: '#134',
+    questions: [
+      { id: 'orig-134-1', text: 'What harmless thing are people way too embarrassed to do in public?' },
+      { id: 'orig-134-2', text: 'What motto would you engrave if you founded your own secret society?' },
+      { id: 'orig-134-3', text: 'What is the weirdest reason that led — or could lead — you into someone’s bed?' },
+    ],
+  },
+  {
+    cardId: 'orig-135',
+    label: '#135',
+    questions: [
+      { id: 'orig-135-1', text: 'Which phone app would trigger pure panic if it disappeared for an hour?' },
+      { id: 'orig-135-2', text: 'If you got a one-way ticket to Mars, who are you generously gifting it to?' },
+      { id: 'orig-135-3', text: 'What boundary in a relationship would you never cross even for true love?' },
+    ],
+  },
+  {
+    cardId: 'orig-136',
+    label: '#136',
+    questions: [
+      { id: 'orig-136-1', text: 'What filler word annoys you to death even though you say it constantly?' },
+      { id: 'orig-136-2', text: 'How could you ruin the most respectable person’s reputation in three minutes?' },
+      { id: 'orig-136-3', text: 'What is your ideal plot twist for the night after a bottle of wine?' },
+    ],
+  },
+  {
+    cardId: 'orig-137',
+    label: '#137',
+    questions: [
+      { id: 'orig-137-1', text: 'Which piece of clothing in your closet begs for the trash but you refuse to toss it?' },
+      { id: 'orig-137-2', text: 'In which movie genre would you definitely die within the first five minutes?' },
+      { id: 'orig-137-3', text: 'What memory makes you blush even when you are totally alone?' },
+    ],
+  },
+  {
+    cardId: 'orig-138',
+    label: '#138',
+    questions: [
+      { id: 'orig-138-1', text: 'What is the quickest test to know whether a new acquaintance can be trusted?' },
+      { id: 'orig-138-2', text: 'Which silly rule would you repeal, and what wild law would replace it?' },
+      { id: 'orig-138-3', text: 'What single text message instantly shifts your evening into 18+ mode?' },
+    ],
+  },
+  {
+    cardId: 'orig-139',
+    label: '#139',
+    questions: [
+      { id: 'orig-139-1', text: 'Which childhood dream makes you both smile and shudder today?' },
+      { id: 'orig-139-2', text: 'Which superpower should humanity strictly forbid YOU from ever getting?' },
+      { id: 'orig-139-3', text: 'Would you rather have one unforgettable fiery week or years of peaceful comfort?' },
+    ],
+  },
+  {
+    cardId: 'orig-140',
+    label: '#140',
+    questions: [
+      { id: 'orig-140-1', text: 'What is the dumbest question anyone ever asked you with a dead-serious face?' },
+      { id: 'orig-140-2', text: 'If you had to spend a day inside another player’s body here, who do you pick?' },
+      { id: 'orig-140-3', text: 'What unexpected sound or gesture completely wrecks a romantic mood for you?' },
+    ],
+  },
+  {
+    cardId: 'orig-141',
+    label: '#141',
+    questions: [
+      { id: 'orig-141-1', text: 'What is the very first thing you do the moment you walk into a hotel room?' },
+      { id: 'orig-141-2', text: 'If you were mayor, what bizarre statue would you erect downtown?' },
+      { id: 'orig-141-3', text: 'What red flag might you overlook if someone is ridiculously good in bed?' },
+    ],
+  },
+  {
+    cardId: 'orig-142',
+    label: '#142',
+    questions: [
+      { id: 'orig-142-1', text: 'What news would make you drop everything and board the very next flight?' },
+      { id: 'orig-142-2', text: 'Which piece of furniture best represents your energy level today?' },
+      { id: 'orig-142-3', text: 'How would you react if you discovered a secret admirer at work?' },
+    ],
+  },
+  {
+    cardId: 'orig-143',
+    label: '#143',
+    questions: [
+      { id: 'orig-143-1', text: 'What tiny everyday feat deserves a standing ovation in your book?' },
+      { id: 'orig-143-2', text: 'Which food should be legally banned from airplanes and trains?' },
+      { id: 'orig-143-3', text: 'What is your boldest impulse adventure that you do not regret for a second?' },
+    ],
+  },
+  {
+    cardId: 'orig-144',
+    label: '#144',
+    questions: [
+      { id: 'orig-144-1', text: 'What dramatic exit line do you dream of delivering to a boss when quitting?' },
+      { id: 'orig-144-2', text: 'If you had to turn off gravity or Wi-Fi for one day, which one goes?' },
+      { id: 'orig-144-3', text: 'What is your brutally honest take on vacation flings?' },
+    ],
+  },
+  {
+    cardId: 'orig-145',
+    label: '#145',
+    questions: [
+      { id: 'orig-145-1', text: 'What is your clearest warning sign that you desperately need a vacation?' },
+      { id: 'orig-145-2', text: 'How would you explain to a cop why there is a live goose in your trunk?' },
+      { id: 'orig-145-3', text: 'What adult toy feels like pure genius, and which one looks utterly ridiculous?' },
+    ],
+  },
+  {
+    cardId: 'orig-146',
+    label: '#146',
+    questions: [
+      { id: 'orig-146-1', text: 'Which quirky habit will definitely make you a grumpy legend in old age?' },
+      { id: 'orig-146-2', text: 'Which board game are you willing to ruin friendships over to win?' },
+      { id: 'orig-146-3', text: 'What do you tell yourself the morning after a way-too-wild night out?' },
+    ],
+  },
+  {
+    cardId: 'orig-147',
+    label: '#147',
+    questions: [
+      { id: 'orig-147-1', text: 'What dish do you cook so well — or badly — that guests never forget it?' },
+      { id: 'orig-147-2', text: 'What completely pointless argument did you win and still feel proud of?' },
+      { id: 'orig-147-3', text: 'What secret would you only ever confess to a stranger at a bar?' },
+    ],
+  },
+  {
+    cardId: 'orig-148',
+    label: '#148',
+    questions: [
+      { id: 'orig-148-1', text: 'What will you gladly splurge on even when your bank account is crying?' },
+      { id: 'orig-148-2', text: 'Which horror-movie cliché role could you nail in a single take?' },
+      { id: 'orig-148-3', text: 'What wins in intimacy: spontaneous chaos or a slow cinematic build-up?' },
+    ],
+  },
+  {
+    cardId: 'orig-149',
+    label: '#149',
+    questions: [
+      { id: 'orig-149-1', text: 'What is the strangest compliment you have ever received?' },
+      { id: 'orig-149-2', text: 'If you owned a private island, what would rule number one be?' },
+      { id: 'orig-149-3', text: 'Which secret crush have you still never confessed to anyone?' },
+    ],
+  },
+  {
+    cardId: 'orig-150',
+    label: '#150',
+    questions: [
+      { id: 'orig-150-1', text: 'How can you tell within five minutes that you have found your kind of people?' },
+      { id: 'orig-150-2', text: 'What word would you invent to describe your mood before morning coffee?' },
+      { id: 'orig-150-3', text: 'What do you think is the most underrated move in seduction?' },
+    ],
+  },
+  {
+    cardId: 'orig-151',
+    label: '#151',
+    questions: [
+      { id: 'orig-151-1', text: 'Which promise to yourself do you break the most often?' },
+      { id: 'orig-151-2', text: 'Which fairy-tale villain honestly makes total sense to you as an adult?' },
+      { id: 'orig-151-3', text: 'What moment on a first date guarantees you will ask for a second?' },
+    ],
+  },
+  {
+    cardId: 'orig-152',
+    label: '#152',
+    questions: [
+      { id: 'orig-152-1', text: 'What tiny childhood grudge are you still silently holding onto?' },
+      { id: 'orig-152-2', text: 'If aliens landed tomorrow, what is the first song you would play for them?' },
+      { id: 'orig-152-3', text: 'What wish would you make if you knew nobody on Earth would ever find out?' },
+    ],
+  },
+  {
+    cardId: 'orig-153',
+    label: '#153',
+    questions: [
+      { id: 'orig-153-1', text: 'What basic thing do you still Google every single time?' },
+      { id: 'orig-153-2', text: 'What ridiculous reason could get you bounced at the door of a nightclub?' },
+      { id: 'orig-153-3', text: 'Which trait of yours both attracts partners and drives them slightly crazy?' },
+    ],
+  },
+  {
+    cardId: 'orig-154',
+    label: '#154',
+    questions: [
+      { id: 'orig-154-1', text: 'Which everyday chore would you hand over to a robot forever?' },
+      { id: 'orig-154-2', text: 'What advertising slogan would accurately sell your personality?' },
+      { id: 'orig-154-3', text: 'In what situation would you seriously struggle to resist a forbidden kiss?' },
+    ],
+  },
+  {
+    cardId: 'orig-155',
+    label: '#155',
+    questions: [
+      { id: 'orig-155-1', text: 'What modern habit feels completely insane even though everyone acts like it’s normal?' },
+      { id: 'orig-155-2', text: 'If you got arrested tomorrow, what would your friends assume you did first?' },
+      { id: 'orig-155-3', text: 'What wild story from your youth will definitely stay hidden from future grandkids?' },
+    ],
+  },
+  {
+    cardId: 'orig-156',
+    label: '#156',
+    questions: [
+      { id: 'orig-156-1', text: 'What tiny pleasure reliably rescues even your worst week?' },
+      { id: 'orig-156-2', text: 'Which actor should play you in the wildly exaggerated movie of your life?' },
+      { id: 'orig-156-3', text: 'What is the most awkward noise you ever made at the worst possible moment?' },
+    ],
+  },
+  {
+    cardId: 'orig-157',
+    label: '#157',
+    questions: [
+      { id: 'orig-157-1', text: 'What great advice do you hand out to friends while completely ignoring it yourself?' },
+      { id: 'orig-157-2', text: 'What is your first move if you wake up a full foot taller or shorter tomorrow?' },
+      { id: 'orig-157-3', text: 'What is your biggest weakness that someone could easily use on you?' },
+    ],
+  },
+  {
+    cardId: 'orig-158',
+    label: '#158',
+    questions: [
+      { id: 'orig-158-1', text: 'What toast would you raise to the wildest night of this year?' },
+      { id: 'orig-158-2', text: 'What scares you more: a month with zero signal or a week with zero sleep?' },
+      { id: 'orig-158-3', text: 'What question are you dying to ask someone in this room right now?' },
     ],
   },
 ];
